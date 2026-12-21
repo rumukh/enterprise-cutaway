@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070e17" />
+    <title>USS Enterprise · NCC-1701 — 3D-разрез</title>
+    <meta
+      name="description"
+      content="Интерактивная модель корабля оригинального Star Trek. Загляни на мостик, в машинное отделение и ангар шаттлов."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffad5a'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='3' fill='%23142434'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="sky"></canvas
+    ><canvas
+      id="scene"
+      aria-label="Интерактивная 3D-модель USS Enterprise"
+      tabindex="0"
+    ></canvas>
+    <div id="loading">Сборка модели…</div>
+    <div id="pins"></div>
+    <header>
+      <div>
+        <div class="kicker">
+          <i></i> КЛАСС CONSTITUTION <span>/</span> XXIII ВЕК
+        </div>
+        <h1>U.S.S. Enterprise <small>NCC-1701</small></h1>
+      </div>
+      <div class="actions">
+        <button
+          id="labels"
+          aria-label="Подписи"
+          title="Подписи"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="5" cy="17" r="2.5" />
+            <path d="M7 15l7-8h7M14 11h7" />
+          </svg></button
+        ><button id="full" aria-label="На весь экран" title="На весь экран">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+          </svg></button
+        ><button id="info" aria-label="О модели" title="О модели">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v6m0-10v.5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <section id="tools">
+      <button id="plus" title="Приблизить" aria-label="Приблизить">+</button
+      ><button id="minus" title="Отдалить" aria-label="Отдалить">−</button
+      ><button id="home" title="Исходный ракурс" aria-label="Исходный ракурс">
+        <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6" /></svg>
+      </button>
+    </section>
+    <aside hidden>
+      <button id="close" aria-label="К общему виду">×</button>
+      <div id="num" class="kicker"></div>
+      <h2 id="title"></h2>
+      <p id="desc"></p>
+    </aside>
+    <footer>
+      <div class="row">
+        <div class="hint">Вращай мышью · Колесо — масштаб · ПКМ — сдвиг</div>
+        <div id="modes">
+          <button data-mode="cut" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 3l9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9M8 6l9 5v8"
+              /></svg
+            >Разрез</button
+          ><button data-mode="hull" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3l9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9" /></svg
+            >Корпус</button
+          ><button data-mode="frame" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" /></svg
+            >Каркас
+          </button>
+        </div>
+        <button id="side">
+          Вид сбоку
+          <svg viewBox="0 0 24 24">
+            <path d="M3 12h18m-5-5 5 5-5 5M3 7v10" />
+          </svg>
+        </button>
+      </div>
+      <nav aria-label="Отсеки корабля"></nav>
+    </footer>
+    <dialog>
+      <button id="dismiss" aria-label="Закрыть">×</button>
+      <div class="kicker">NCC-1701 &nbsp; / &nbsp; О МОДЕЛИ</div>
+      <h2>Enterprise в разрезе</h2>
+      <p>
+        Фанатская 3D-реконструкция корабля из оригинального сериала «Звёздный
+        путь». Ориентир — иллюстрация Мэттью Кушмана, которую он разбирает с
+        Адамом Сэвиджем в
+        <a href="https://youtu.be/9nTZTJHBCAs" target="_blank" rel="noopener"
+          >Tested ↗</a
+        >.
+      </p>
+      <p>
+        Один разрез не определяет планировку в глубину. Размеры, комнаты,
+        механизмы и их расположение приблизительны. Геометрия построена
+        программно, без использования изображения постера.
+      </p>
+      <p>
+        Один палец или левая кнопка — вращение. Два пальца или колесо — масштаб.
+        Два пальца вместе или правая кнопка — сдвиг. Выбери отсек внизу, чтобы
+        рассмотреть его. Двойной щелчок по детали — центрировать и приблизить.
+      </p>
+      <p>
+        <a
+          href="https://github.com/rumukh/enterprise-cutaway"
+          target="_blank"
+          rel="noopener"
+          >Исходный код ↗</a
+        >
+        · Three.js · Неофициальный проект
+      </p>
+    </dialog>
+    <script type="module" src="scene.js"></script>
+  </body>
+</html>

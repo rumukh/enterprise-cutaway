@@ -1,0 +1,339 @@
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { buildShip } from "./ship.js";
+const $ = (id) => document.getElementById(id),
+  V = (...a) => new T.Vector3(...a);
+const stops = [
+  [
+    "Мостик",
+    [-82, 30.7, 0],
+    18,
+    [-0.37, 0.27, 1],
+    "Кресло капитана в центре, две консоли рулевых впереди и дуга рабочих станций у внешней стены.",
+    "rev",
+  ],
+  [
+    "Палубы",
+    [-82, 14, 0],
+    112,
+    [-0.18, 0.19, 1],
+    "Сектор диска открыт до центральной шахты. У обода остаётся всего пара уровней, ближе к центру их становится больше.",
+    null,
+  ],
+  [
+    "Переход",
+    [-31, -3, 2],
+    52,
+    [-0.29, 0.12, 1],
+    "Наклонная шея соединяет жилую часть с инженерным корпусом. За красными рамами видны проходы между секциями.",
+    null,
+  ],
+  [
+    "Дефлектор",
+    [-59, -31, 0],
+    48,
+    [-0.76, 0.19, 1],
+    "Медная чаша на носу инженерного корпуса. За антенной видны вложенные кольца и начало продольной магистрали.",
+    "down rev",
+  ],
+  [
+    "Машинное отделение",
+    [-10, -29, 0],
+    54,
+    [-0.11, 0.16, 1],
+    "Над продольными трубопроводами расположена двухъярусная галерея с рядами силовых установок.",
+    null,
+  ],
+  [
+    "Ангар",
+    [41, -29, 0],
+    50,
+    [0.18, 0.24, 1],
+    "Шаттл № 7 стоит на круглой платформе. Под ней — подъёмник и нижняя площадка обслуживания.",
+    "down",
+  ],
+  [
+    "Варп-гондола",
+    [67, 31, 46],
+    161,
+    [-0.12, 0.18, 1],
+    "В носовой части — коллектор Бассарда. Дальше по оси идут блоки оборудования и ряд кольцевых катушек.",
+    "",
+  ],
+  [
+    "Коллектор",
+    [5, 31, 46],
+    36,
+    [-0.42, 0.16, 1],
+    "Под красным колпаком виден веер рёбер вокруг коллектора Бассарда и узел перехода к гондоле.",
+    null,
+  ],
+];
+const anchors = [
+  "bridge",
+  "decks",
+  "neck",
+  "deflector",
+  "engineering",
+  "hangar",
+  "warp",
+  "collector",
+];
+function sky(w, h) {
+  const cv = $("sky"),
+    g = cv.getContext("2d");
+  cv.width = w;
+  cv.height = h;
+  const grd = g.createRadialGradient(
+    w * 0.47,
+    h * 0.45,
+    0,
+    w * 0.47,
+    h * 0.45,
+    Math.max(w, h) * 0.67,
+  );
+  grd.addColorStop(0, "#162d42");
+  grd.addColorStop(0.57, "#0b1726");
+  grd.addColorStop(1, "#050b13");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, w, h);
+  let seed = 1701;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < (w * h) / 890; i++) {
+    const x = rand() * w,
+      y = rand() * h;
+    g.fillStyle = `rgba(213,231,255,${0.12 + rand() * 0.7})`;
+    g.beginPath();
+    g.arc(x, y, 0.22 + rand() ** 5 * 0.87, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+function start() {
+  const canvas = $("scene"),
+    renderer = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: false,
+    });
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1800),
+    controls = new OrbitControls(camera, canvas);
+  controls.zoomToCursor = true;
+  controls.maxZoom = 110;
+  controls.minZoom = 0.48;
+  controls.enableDamping = false;
+  controls.rotateSpeed = 0.66;
+  const model = buildShip();
+  scene.add(model.ship);
+  scene.add(new T.HemisphereLight(0xe2efff, 0x8baacd, 1.56));
+  function sun(x, y, z, color, power) {
+    const l = new T.DirectionalLight(color, power);
+    l.position.set(x, y, z);
+    scene.add(l);
+  }
+  sun(-4, 8, 5, 0xfff0de, 2.02);
+  sun(4, 2, -4, 0x9fdfff, 1.68);
+  sun(3, -4, 3, 0xffd8c0, 0.52);
+  let mode = "cut",
+    selected = -1,
+    profile = false,
+    w,
+    h,
+    span,
+    showPins = true,
+    ready = false;
+  const pins = [],
+    buttons = [],
+    panel = document.querySelector("aside");
+  function mark(button, val) {
+    button.setAttribute("aria-pressed", String(val));
+  }
+  stops.forEach(([name, xyz, width, dir, desc, cls], i) => {
+    const num = String(i + 1).padStart(2, "0");
+    const b = document.createElement("button");
+    b.innerHTML = `<span>${num}</span>${name}`;
+    b.onclick = () => focus(i);
+    document.querySelector("nav").append(b);
+    buttons.push(b);
+    if (cls === null) return;
+    const e = document.createElement("button");
+    e.className = "pin " + cls + (i === 6 ? " warp" : "");
+    e.innerHTML = `<svg viewBox="0 0 53 43" preserveAspectRatio="none"><path fill="none" d="M0 43L29 0H53"/></svg><b>${name.toUpperCase()}</b>`;
+    e.onclick = b.onclick;
+    $("pins").append(e);
+    pins.push([e, V(...xyz), i]);
+  });
+  function render() {
+    if (!ready) return;
+    document.body.classList.toggle("detail", camera.zoom > 1.22);
+    renderer.render(scene, camera);
+    $("pins").hidden = !showPins || selected !== -1 || camera.zoom > 1.45;
+    if (!$("pins").hidden) {
+      const taken = [];
+      for (const [e, v, i] of pins) {
+        const p = v.clone().project(camera);
+        e.style.setProperty(
+          "--reach",
+          Math.max(42, Math.min(w * 0.071, 116)) * camera.zoom + "px",
+        );
+        e.style.left = ((p.x + 1) * w) / 2 + "px";
+        e.style.top = ((1 - p.y) * h) / 2 + "px";
+        e.hidden = false;
+        const r = e.querySelector("b").getBoundingClientRect();
+        e.hidden =
+          r.left < 6 ||
+          r.right > w - 8 ||
+          r.top < (h < 570 ? 48 : 86) ||
+          r.bottom > h - (h < 570 ? 79 : 133) ||
+          taken.some(
+            (t) =>
+              t.right + 12 > r.left &&
+              t.left - 12 < r.right &&
+              t.bottom + 8 > r.top &&
+              t.top - 8 < r.bottom,
+          );
+        if (!e.hidden) taken.push(r);
+      }
+    }
+  }
+  function pose(center, dir, width) {
+    const aim = V(...center),
+      offset = V(...dir)
+        .normalize()
+        .multiplyScalar(700);
+    camera.zoom = span / width;
+    camera.position.copy(aim).add(offset);
+    controls.target.copy(aim);
+    camera.lookAt(aim);
+    camera.updateProjectionMatrix();
+    controls.update();
+    render();
+  }
+  function overview(side = false) {
+    if (selected >= 0)
+      history.replaceState(null, "", location.pathname + location.search);
+    selected = -1;
+    panel.hidden = true;
+    profile = side;
+    buttons.forEach((b) => mark(b, false));
+    pose([0, 0, 0], side ? [0, 0, 1] : [-0.4, 0.235, 1], span);
+  }
+  function switchMode(m) {
+    mode = m;
+    model.show(m);
+    for (const b of document.querySelectorAll("[data-mode]"))
+      mark(b, b.dataset.mode === m);
+    if (m === "hull" && selected !== -1) overview();
+    else render();
+  }
+  function focus(i) {
+    if (mode === "hull") switchMode("cut");
+    selected = i;
+    history.replaceState(null, "", "#" + anchors[i]);
+    const [name, xyz, width, dir, desc] = stops[i];
+    $("num").textContent = "ОТСЕК / " + String(i + 1).padStart(2, "0");
+    $("title").textContent = name;
+    $("desc").textContent = desc;
+    panel.hidden = false;
+    buttons.forEach((b, j) => mark(b, j === i));
+    buttons[i].scrollIntoView({ block: "nearest", inline: "nearest" });
+    pose(
+      xyz,
+      dir,
+      Math.max(
+        width,
+        ((width * w) / h) *
+          (i === 6 ? 0.29 : i === 1 ? 0.48 : i === 0 ? 0.58 : 0.71),
+      ),
+    );
+  }
+  function resize() {
+    w = innerWidth;
+    h = innerHeight;
+    sky(w, h);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    const safe = h < 570 ? 120 : 245;
+    span = Math.max(w < 760 ? 330 : 346, (118 * w) / Math.max(h - safe, 140));
+    const height = (span * h) / w,
+      off = h < 570 ? 15 : 26;
+    Object.assign(camera, {
+      left: -span / 2,
+      right: span / 2,
+      top: height / 2,
+      bottom: -height / 2,
+    });
+    camera.setViewOffset(w, h, 0, off, w, h);
+    ready = true;
+    if (selected >= 0) focus(selected);
+    else overview(profile);
+  }
+  controls.addEventListener("change", render);
+  window.addEventListener("resize", resize);
+  function zoom(k) {
+    camera.zoom = T.MathUtils.clamp(
+      camera.zoom * k,
+      controls.minZoom,
+      controls.maxZoom,
+    );
+    camera.updateProjectionMatrix();
+    render();
+  }
+  $("plus").onclick = () => zoom(1.4);
+  $("minus").onclick = () => zoom(1 / 1.4);
+  $("home").onclick = $("close").onclick = () => overview();
+  $("side").onclick = () => overview(true);
+  $("labels").onclick = () => {
+    showPins = !showPins;
+    mark($("labels"), showPins);
+    render();
+  };
+  $("full").hidden = !document.fullscreenEnabled;
+  $("full").onclick = () =>
+    document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen();
+  $("info").onclick = () => document.querySelector("dialog").showModal();
+  $("dismiss").onclick = () => $("dismiss").parentElement.close();
+  document
+    .querySelectorAll("[data-mode]")
+    .forEach((b) => (b.onclick = () => switchMode(b.dataset.mode)));
+  canvas.addEventListener("dblclick", (e) => {
+    const ray = new T.Raycaster();
+    ray.setFromCamera(
+      { x: (e.clientX * 2) / w - 1, y: 1 - (e.clientY * 2) / h },
+      camera,
+    );
+    const meshes = [];
+    scene.traverseVisible((o) => {
+      if (o.isMesh) meshes.push(o);
+    });
+    const hit = ray.intersectObjects(meshes, false)[0];
+    if (!hit) return;
+    const delta = hit.point.clone().sub(controls.target);
+    controls.target.add(delta);
+    camera.position.add(delta);
+    controls.update();
+    zoom(2);
+  });
+  window.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog").open) return;
+    if (e.key === "Escape" || e.key === "Home") overview();
+    if (e.key === "+" || e.key === "=") zoom(1.4);
+    if (e.key === "-") zoom(1 / 1.4);
+    if (/^[1-8]$/.test(e.key)) focus(+e.key - 1);
+  });
+  switchMode(mode);
+  resize();
+  const linked = anchors.indexOf(location.hash.slice(1));
+  if (linked !== -1) focus(linked);
+  $("loading").hidden = true;
+}
+try {
+  start();
+} catch (err) {
+  $("loading").textContent =
+    "Не удалось открыть 3D. Проверь, включён ли WebGL 2 в браузере.";
+  console.error(err);
+}
