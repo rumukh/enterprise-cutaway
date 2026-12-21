@@ -519,7 +519,7 @@ export function buildShip() {
       );
   for (let j = 0; j < 10; j++) {
     const a = pi + 0.25 + j * 0.3;
-    local(sx, 29.53, 0, a, () => {
+    local(sx, 29.28, 0, a, () => {
       box(5.32, 2.03, 0, 0.14, 0.65, 1.65, black);
       box(5.23, 2.03, 0, 0.08, 0.5, 1.39, j % 3 ? blue : teal);
       for (let k = 0; k < 3; k++)
