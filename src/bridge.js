@@ -237,6 +237,9 @@ function stations(k) {
   }
 }
 export function bridge(k) {
+  k.mark("helm", [-1.278, 0.826, 0.037], [-0.252, 0.258, 1], 4.811);
+  k.mark("watch", [0.593, 0.832, -0.071], [-0.5, 0.165, 1], 3.478);
+  k.mark("comms", [2.336, 1.001, -0.416], [0.052, 0.105, 1], 4.045);
   // Deck zero is the top surface of the command platform, not the base of the dome.
   k.rod(0, -0.253, 0, 5.96, 0.204, 0x434955);
   k.rod(0, -0.181, 0, 5.872, 0.064, 0x646576);

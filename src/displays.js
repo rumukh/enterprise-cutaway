@@ -575,7 +575,7 @@ function makeSheet() {
     ["01  /  HELM", "02  /  NAVIGATION", "POWER CONTROL", "MEDICAL STORES"],
     ["GALILEO", "COLUMBUS", "NCC-1701 / 7", "NCC-1701 / 1"],
     ["SURVEY  04", "LIFT  A", "ACCESS  12", "AUXILIARY"],
-    ["07", "01", "02", "1701"],
+    ["07", "01", "NCC-1701 / 2", "1701"],
     ["MATTER STREAM", "TRANSPORTER  2", "LIFE SUPPORT", "HYDROPONICS"],
     ["PORT", "STARBOARD", "MONITOR", "STANDBY"],
   ];
@@ -592,7 +592,7 @@ function makeSheet() {
           s,
           256,
           y + 34,
-          i === 7 ? 52 : 39,
+          i === 7 && s.length < 5 ? 52 : 39,
           i === 7 ? "#142231" : white,
           "center",
         );

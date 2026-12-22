@@ -2,6 +2,7 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Interior } from "./interior.js";
 import { engineering, passage } from "./engineering.js";
+import { flightDeck } from "./flightdeck.js";
 import { bridge } from "./bridge.js";
 import { saucerRoom, hullRoom } from "./rooms.js";
 
@@ -218,32 +219,6 @@ export function buildShip() {
     m.applyMatrix4(frame);
     layer.add(m);
   }
-  function person(...args) {
-    sets.frame = frame;
-    sets.person(...args);
-  }
-  const relaxed = [-0.25, 0.86, 0.07];
-  const idle = [
-    [
-      0.5,
-      {
-        hands: [relaxed, [0.1, 1.08, 0.3]],
-        hold: [null, "tablet"],
-        head: [0.35, 0.1],
-      },
-    ],
-    [1.2, { pose: "walk" }],
-    [-0.35, { head: [0, -0.3] }],
-    [-1, { pose: "carry", both: "crate" }],
-    [
-      0.3,
-      {
-        hands: [relaxed, [0.1, 1.1, 0.3]],
-        hold: [null, "mug"],
-        head: [0, 0.3],
-      },
-    ],
-  ];
   const sx = -82,
     lo = 0.11,
     hi = 2.48;
@@ -644,12 +619,6 @@ export function buildShip() {
   // Cut through the curved hangar doors and the shuttle maintenance deck.
   use("inside");
   box(42, -31, -1, 40, 0.46, 14, silver);
-  box(41.25, -27.4, -7.15, 35, 7.2, 0.5, steel);
-  for (let x = 25; x < 60; x += 4) {
-    box(x, -25.5, -6.82, 3, 0.99, 0.21, dark);
-    box(x, -25.34, -6.66, 2.62, 0.52, 0.14, glow);
-    box(x, -23.61, -4.52, 2.25, 0.19, 0.45, lamp);
-  }
   for (let x = 26; x <= 58; x += 4) {
     band("x", x, ey, 0, 10.36, 0.39, 0.42, red, pi, tau + 0.24);
     box(x, -30.72, 4.97, 2.24, 0.09, 0.24, lamp);
@@ -663,26 +632,7 @@ export function buildShip() {
     band("y", 37, y, 0, 4.42, 0.4, 0.35, brass);
     cyl(37, y, 0, 1.62, 1.3, steel);
   }
-  function shuttle(x, y, z, n) {
-    local(x, y, z, 0, () => {
-      box(0, 1.62, 0, 5.64, 1.79, 2.55, white);
-      box(2.78, 1.64, 0, 0.67, 1.82, 2.52, skin, 0.25);
-      box(3.1, 2.08, 0, 0.13, 0.44, 2.34, black, 0.25);
-      box(0, 2.57, 0, 5.5, 0.17, 2.66, silver);
-      for (const d of [-1, 1]) {
-        tube(-3.21, 2.51, 0.45, d * 1.68, 0.36, silver);
-        tube(2.49, 2.68, 0.45, d * 1.68, 0.31, fire);
-        box(0, 0.69, 1.32 * d, 2, 0.58, 0.72, steel);
-        box(0, 1.35, 1.29 * d, 5.61, 0.15, 0.04, red);
-        decal("NCC-1701/" + n, 0, 1.91, 1.3 * d, 3.91, 0.83, d > 0 ? 0 : pi);
-      }
-    });
-  }
-  shuttle(37, -30.36, 0, 7);
-  shuttle(51, -30.74, -2.23, 1);
-  shuttle(29, -37.44, 0, 2);
-  person(43, -30.77, 0.51, "support", -0.9, { pose: "carry", both: "crate" });
-  person(46, -30.77, 1, "engineer", -1.1, idle[0][1]);
+  local(37, -30.77, 0, 0, () => furnish(flightDeck));
   for (let j = 0; j < 6; j++)
     for (let k = 0; k < 2; k++) {
       box(
