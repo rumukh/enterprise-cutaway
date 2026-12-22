@@ -1,7 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { Kit } from "./kit.js";
-import { person as figure, looks, skins, hairs, wardrobe } from "./crew.js";
+import { Interior } from "./interior.js";
+import { bridge } from "./bridge.js";
 
 // Metres. Bow to -X, dorsal +Y. The camera looks into the +Z cut.
 const pi = Math.PI,
@@ -47,12 +47,13 @@ export function buildShip() {
     groups = {},
     batches = new Map(),
     surfaces = new Map(),
-    cells = new Map(),
-    near = new T.Group(),
-    far = new T.Group();
+    sets = new Interior();
   let layer,
-    frame = new T.Matrix4(),
-    crew = 0;
+    frame = new T.Matrix4();
+  function furnish(fn, ...args) {
+    sets.frame = frame;
+    fn(sets, ...args);
+  }
   function use(key) {
     if (!groups[key]) {
       groups[key] = new T.Group();
@@ -215,38 +216,9 @@ export function buildShip() {
     m.applyMatrix4(frame);
     layer.add(m);
   }
-  // Close-up geometry sits in 16 m cells, so rooms outside the view are culled.
-  function fine(x, y, z, fn) {
-    const p = V(x, y, z).applyMatrix4(frame),
-      key = [p.x, p.y].map((v) => Math.floor(v / 16)).join();
-    if (!cells.has(key)) cells.set(key, new Kit());
-    const kit = cells.get(key);
-    kit.frame = frame.clone();
-    fn(kit);
-  }
-  // From afar a person is a handful of solids; up close, the full figure.
-  function person(x, y, z, wear, turn = 0, options = {}) {
-    const id = options.id ?? crew++,
-      who = looks[id % looks.length],
-      { top, legs } = wardrobe[wear],
-      seat = options.pose === "sit" ? (options.seat ?? 0.45) : 0,
-      hip = seat ? seat + 0.09 : options.pose === "kneel" ? 0.5 : 0.9,
-      home = layer;
-    fine(x, y, z, (kit) =>
-      figure(kit, x, y, z, turn, { ...options, id, wear }),
-    );
-    layer = far;
-    local(x, y, z, -turn, () => {
-      box(0, hip + 0.28, 0, 0.4, 0.6, 0.27, top);
-      orb(0, hip + 0.7, 0, 0.12, 0.15, 0.13, skins[who.skin]);
-      orb(0, hip + 0.77, -0.03, 0.13, 0.1, 0.13, hairs[who.tone]);
-      for (const d of [-1, 1]) {
-        box(d * 0.25, hip + 0.26, 0.04, 0.1, 0.56, 0.14, top);
-        if (seat) box(d * 0.1, hip - 0.01, 0.22, 0.16, 0.16, 0.5, legs);
-        box(d * 0.1, hip / 2, seat ? 0.42 : 0, 0.16, hip, 0.18, legs);
-      }
-    });
-    layer = home;
+  function person(...args) {
+    sets.frame = frame;
+    sets.person(...args);
   }
   const relaxed = [-0.25, 0.86, 0.07];
   const idle = [
@@ -542,70 +514,7 @@ export function buildShip() {
       cyl(sx + s * 1.17, j * 3.25 + 1.52, -0.68, 0.98, 0.24, brass);
   }
   cyl(sx, 14.5, 0.35, 0.38, 29, glow);
-  // Bridge: stepped command well, perimeter panels and two helm stations.
-  cyl(sx, 29.4, 0, 5.9, 0.24, steel);
-  cyl(sx, 29.58, 0, 3.9, 0.18, silver);
-  for (let j = 0; j < 8; j++)
-    local(sx, 29.52, 0, pi + 0.2 + j * 0.392, () =>
-      local(5.22, 0, 0, pi / 2, () => consoleAt(0, 0, 0, 1.92)),
-    );
-  chair(sx + 0.4, 29.7, 0);
-  for (const s of [-1, 1]) {
-    box(sx + 0.34, 30.46, s * 0.52, 0.86, 0.14, 0.26, black);
-    chair(sx - 1.58, 29.7, s * 0.92);
-  }
-  box(sx - 2.46, 30.23, 0, 0.92, 0.83, 3.28, white);
-  box(sx - 2.46, 30.73, 0, 1.12, 0.24, 3.48, black);
-  for (let j = 0; j < 10; j++)
-    box(
-      sx - 2.42,
-      30.87,
-      (j - 4.5) * 0.31,
-      0.43,
-      0.05,
-      0.17,
-      j % 2 ? lamp : fire,
-    );
-  person(sx + 2.6, 29.67, -0.64, "command", -0.7, { ...idle[0][1], rank: 2 });
-  // Command chair controls, rails and a ring of station displays.
-  for (const s of [-1, 1])
-    for (let j = 0; j < 4; j++)
-      box(
-        sx + 0.11 + j * 0.14,
-        30.54,
-        s * 0.52,
-        0.083,
-        0.045,
-        0.12,
-        [glow, fire, lamp, blue][j],
-      );
-  for (let j = 0; j < 10; j++) {
-    const a = pi + 0.25 + j * 0.3;
-    local(sx, 29.28, 0, a, () => {
-      box(5.32, 2.03, 0, 0.14, 0.65, 1.65, black);
-      box(5.23, 2.03, 0, 0.08, 0.5, 1.39, j % 3 ? blue : teal);
-      for (let k = 0; k < 3; k++)
-        box(
-          5.18,
-          1.91 + k * 0.11,
-          0.1,
-          0.03,
-          0.039,
-          0.38 + ((j + k) % 3) * 0.26,
-          k === 1 ? glow : lamp,
-        );
-    });
-  }
-  band("y", sx, 30.32, 0, 3.86, 0.09, 0.1, red, 3.6, 5.78);
-  for (let j = 0; j < 6; j++)
-    cyl(
-      sx + 3.82 * cos(3.6 + j * 0.43),
-      29.98,
-      3.82 * sin(3.6 + j * 0.43),
-      0.047,
-      0.71,
-      steel,
-    );
+  local(sx, 29.67, 0, 0, () => furnish(bridge));
 
   for (let i = 0; i < 6; i++) {
     let a = (i * tau) / 6;
@@ -1097,14 +1006,12 @@ export function buildShip() {
   }
   for (const { parent, mat, list } of surfaces.values())
     parent.add(new T.Mesh(mergeGeometries(list), mat));
-  for (const kit of cells.values()) near.add(kit.build());
-  groups.inside.add(near, far);
+  const interior = sets.assemble();
+  groups.inside.add(interior.root);
   return {
     ship,
-    // Full figures and fittings only when they are large enough to see.
-    detail(close) {
-      near.visible = close;
-      far.visible = !close;
+    detail(pixels, camera) {
+      if (groups.inside.visible) interior.update(pixels, camera);
     },
     show(mode) {
       groups.farInside.visible = mode === "frame";

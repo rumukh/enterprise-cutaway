@@ -292,7 +292,7 @@ function start() {
   function render() {
     if (!ready) return;
     document.body.classList.toggle("detail", camera.zoom > 1.22);
-    model.detail((w * camera.zoom) / span > 12);
+    model.detail((w * camera.zoom) / span, camera);
     renderer.render(scene, camera);
     $("pins").hidden = !showPins || selected !== -1 || camera.zoom > 1.45;
     if (!$("pins").hidden) {
