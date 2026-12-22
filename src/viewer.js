@@ -4,81 +4,179 @@ import { buildShip } from "./ship.js";
 const $ = (id) => document.getElementById(id),
   V = (...a) => new T.Vector3(...a);
 const stops = [
-  [
-    "Мостик",
-    [-82, 30.7, 0],
-    18,
-    [-0.37, 0.27, 1],
-    "Кресло капитана в центре, две консоли рулевых впереди и дуга рабочих станций у внешней стены.",
-    "rev",
-  ],
-  [
-    "Палубы",
-    [-82, 14, 0],
-    112,
-    [-0.18, 0.19, 1],
-    "Сектор диска открыт до центральной шахты. У обода остаётся всего пара уровней, ближе к центру их становится больше.",
-    null,
-  ],
-  [
-    "Переход",
-    [-31, -3, 2],
-    52,
-    [-0.29, 0.12, 1],
-    "Наклонная шея соединяет жилую часть с инженерным корпусом. За красными рамами видны проходы между секциями.",
-    null,
-  ],
-  [
-    "Дефлектор",
-    [-59, -31, 0],
-    48,
-    [-0.76, 0.19, 1],
-    "Медная чаша на носу инженерного корпуса. За антенной видны вложенные кольца и начало продольной магистрали.",
-    "down rev",
-  ],
-  [
-    "Машинное отделение",
-    [-10, -29, 0],
-    54,
-    [-0.11, 0.16, 1],
-    "Над продольными трубопроводами расположена двухъярусная галерея с рядами силовых установок.",
-    null,
-  ],
-  [
-    "Ангар",
-    [41, -29, 0],
-    50,
-    [0.18, 0.24, 1],
-    "Шаттл № 7 стоит на круглой платформе. Под ней — подъёмник и нижняя площадка обслуживания.",
-    "down",
-  ],
-  [
-    "Варп-гондола",
-    [67, 31, 46],
-    161,
-    [-0.12, 0.18, 1],
-    "В носовой части — коллектор Бассарда. Дальше по оси идут блоки оборудования и ряд кольцевых катушек.",
-    "",
-  ],
-  [
-    "Коллектор",
-    [5, 31, 46],
-    36,
-    [-0.42, 0.16, 1],
-    "Под красным колпаком виден веер рёбер вокруг коллектора Бассарда и узел перехода к гондоле.",
-    null,
-  ],
+  {
+    anchor: "bridge",
+    xyz: [-82, 30.7, 0],
+    width: 18,
+    dir: [-0.37, 0.27, 1],
+    pin: "rev",
+    en: {
+      name: "Bridge",
+      desc: "The captain’s chair sits at the center, with the helm and navigation consoles ahead and a curved bank of workstations along the outer wall.",
+    },
+    ru: {
+      name: "Мостик",
+      desc: "Кресло капитана в центре, две консоли рулевых впереди и дуга рабочих станций у внешней стены.",
+    },
+  },
+  {
+    anchor: "decks",
+    xyz: [-82, 14, 0],
+    width: 112,
+    dir: [-0.18, 0.19, 1],
+    pin: null,
+    en: {
+      name: "Saucer decks",
+      desc: "The cutaway reveals the central shaft. Just two decks fit at the rim of the saucer, but there’s room for more toward the center.",
+    },
+    ru: {
+      name: "Палубы",
+      desc: "Сектор диска открыт до центральной шахты. У обода остаётся всего пара уровней, ближе к центру их становится больше.",
+    },
+  },
+  {
+    anchor: "neck",
+    xyz: [-31, -3, 2],
+    width: 52,
+    dir: [-0.29, 0.12, 1],
+    pin: null,
+    en: {
+      name: "Neck",
+      desc: "The sloping neck connects the saucer to the engineering hull. Passageways run behind the red support beams.",
+    },
+    ru: {
+      name: "Переход",
+      desc: "Наклонная шея соединяет жилую часть с инженерным корпусом. За красными рамами видны проходы между секциями.",
+    },
+  },
+  {
+    anchor: "deflector",
+    xyz: [-59, -31, 0],
+    width: 48,
+    dir: [-0.76, 0.19, 1],
+    pin: "down rev",
+    en: {
+      name: "Deflector",
+      desc: "The copper dish faces forward on the engineering hull. Behind the antenna, concentric rings surround the main conduit.",
+    },
+    ru: {
+      name: "Дефлектор",
+      desc: "Медная чаша на носу инженерного корпуса. За антенной видны вложенные кольца и начало продольной магистрали.",
+    },
+  },
+  {
+    anchor: "engineering",
+    xyz: [-10, -29, 0],
+    width: 54,
+    dir: [-0.11, 0.16, 1],
+    pin: null,
+    en: {
+      name: "Main engineering",
+      desc: "A two-level gallery overlooks rows of power units above the pipes that run the length of the engineering hull.",
+    },
+    ru: {
+      name: "Машинное отделение",
+      desc: "Над продольными трубопроводами расположена двухъярусная галерея с рядами силовых установок.",
+    },
+  },
+  {
+    anchor: "hangar",
+    xyz: [41, -29, 0],
+    width: 50,
+    dir: [0.18, 0.24, 1],
+    pin: "down",
+    en: {
+      name: "Shuttle bay",
+      desc: "Shuttlecraft 7 rests on a circular platform. A lift beneath it leads down to the maintenance deck.",
+    },
+    ru: {
+      name: "Ангар",
+      desc: "Шаттл № 7 стоит на круглой платформе. Под ней — подъёмник и нижняя площадка обслуживания.",
+    },
+  },
+  {
+    anchor: "warp",
+    xyz: [67, 31, 46],
+    width: 161,
+    dir: [-0.12, 0.18, 1],
+    pin: "",
+    en: {
+      name: "Warp nacelle",
+      desc: "A Bussard collector sits at the front of the nacelle. Equipment modules and a series of ring-shaped warp coils extend aft.",
+    },
+    ru: {
+      name: "Варп-гондола",
+      desc: "В носовой части — коллектор Бассарда. Дальше по оси идут блоки оборудования и ряд кольцевых катушек.",
+    },
+  },
+  {
+    anchor: "collector",
+    xyz: [5, 31, 46],
+    width: 36,
+    dir: [-0.42, 0.16, 1],
+    pin: null,
+    en: {
+      name: "Bussard collector",
+      desc: "Beneath the red dome, ribs fan out around the Bussard collector where it connects to the nacelle.",
+    },
+    ru: {
+      name: "Коллектор",
+      desc: "Под красным колпаком виден веер рёбер вокруг коллектора Бассарда и узел перехода к гондоле.",
+    },
+  },
 ];
-const anchors = [
-  "bridge",
-  "decks",
-  "neck",
-  "deflector",
-  "engineering",
-  "hangar",
-  "warp",
-  "collector",
-];
+const anchors = stops.map((stop) => stop.anchor);
+const preference = "enterprise-cutaway:language";
+const choices = document.querySelectorAll("#languages button");
+const labels = Array.from(document.querySelectorAll("[data-ru]"), (el) => {
+  const attr = el.hasAttribute("aria-label")
+    ? "aria-label"
+    : el.tagName === "META"
+      ? "content"
+      : null;
+  const en = attr ? el.getAttribute(attr) : el.textContent;
+  return (lang) => {
+    const value = lang === "ru" ? el.dataset.ru : en;
+    if (attr) el.setAttribute(attr, value);
+    else el.textContent = value;
+    if (el.hasAttribute("title")) el.title = value;
+  };
+});
+function initialLanguage() {
+  const requested = new URLSearchParams(location.search).get("lang");
+  if (requested === "ru" || requested === "en") return requested;
+  try {
+    return localStorage.getItem(preference) === "ru" ? "ru" : "en";
+  } catch {
+    return "en";
+  }
+}
+let lang = initialLanguage();
+let updateSceneText = () => {};
+function translate() {
+  document.documentElement.lang = lang;
+  labels.forEach((set) => set(lang));
+  choices.forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.lang === lang)),
+  );
+  updateSceneText();
+}
+for (const choice of choices)
+  choice.onclick = () => {
+    lang = choice.lang;
+    try {
+      localStorage.setItem(preference, lang);
+    } catch {
+      /* Storage may be disabled. */
+    }
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.set("lang", lang);
+      history.replaceState(null, "", url);
+    }
+    translate();
+  };
+translate();
 function sky(w, h) {
   const cv = $("sky"),
     g = cv.getContext("2d");
@@ -149,21 +247,48 @@ function start() {
   function mark(button, val) {
     button.setAttribute("aria-pressed", String(val));
   }
-  stops.forEach(([name, xyz, width, dir, desc, cls], i) => {
+  stops.forEach(({ xyz, pin: cls }, i) => {
     const num = String(i + 1).padStart(2, "0");
     const b = document.createElement("button");
-    b.innerHTML = `<span>${num}</span>${name}`;
+    b.innerHTML = `<span>${num}</span><span class="section-name"></span>`;
     b.onclick = () => focus(i);
     document.querySelector("nav").append(b);
     buttons.push(b);
     if (cls === null) return;
     const e = document.createElement("button");
     e.className = "pin " + cls + (i === 6 ? " warp" : "");
-    e.innerHTML = `<svg viewBox="0 0 53 43" preserveAspectRatio="none"><path fill="none" d="M0 43L29 0H53"/></svg><b>${name.toUpperCase()}</b>`;
+    e.innerHTML = `<svg viewBox="0 0 53 43" preserveAspectRatio="none"><path fill="none" d="M0 43L29 0H53"/></svg><b></b>`;
     e.onclick = b.onclick;
     $("pins").append(e);
     pins.push([e, V(...xyz), i]);
   });
+  function updatePanel(i) {
+    const { name, desc } = stops[i][lang];
+    $("num").textContent =
+      (lang === "ru" ? "ОТСЕК" : "SECTION") +
+      " / " +
+      String(i + 1).padStart(2, "0");
+    $("title").textContent = name;
+    $("desc").textContent = desc;
+  }
+  updateSceneText = () => {
+    buttons.forEach(
+      (b, i) => (b.lastElementChild.textContent = stops[i][lang].name),
+    );
+    for (const [e, , i] of pins)
+      e.querySelector("b").textContent = stops[i][lang].name.toUpperCase();
+    if (selected >= 0) {
+      updatePanel(selected);
+      buttons[selected].scrollIntoView({ block: "nearest", inline: "nearest" });
+    } else {
+      $("num").textContent =
+        $("title").textContent =
+        $("desc").textContent =
+          "";
+    }
+    render();
+  };
+  updateSceneText();
   function render() {
     if (!ready) return;
     document.body.classList.toggle("detail", camera.zoom > 1.22);
@@ -231,10 +356,8 @@ function start() {
     if (mode === "hull") switchMode("cut");
     selected = i;
     history.replaceState(null, "", "#" + anchors[i]);
-    const [name, xyz, width, dir, desc] = stops[i];
-    $("num").textContent = "ОТСЕК / " + String(i + 1).padStart(2, "0");
-    $("title").textContent = name;
-    $("desc").textContent = desc;
+    const { xyz, width, dir } = stops[i];
+    updatePanel(i);
     panel.hidden = false;
     buttons.forEach((b, j) => mark(b, j === i));
     buttons[i].scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -326,14 +449,25 @@ function start() {
   });
   switchMode(mode);
   resize();
-  const linked = anchors.indexOf(location.hash.slice(1));
-  if (linked !== -1) focus(linked);
+  function followSectionLink() {
+    const linked = anchors.indexOf(location.hash.slice(1));
+    if (linked !== -1) focus(linked);
+    else if (selected !== -1) overview();
+  }
+  window.addEventListener("hashchange", followSectionLink);
+  followSectionLink();
   $("loading").hidden = true;
 }
 try {
   start();
 } catch (err) {
-  $("loading").textContent =
-    "Не удалось открыть 3D. Проверь, включён ли WebGL 2 в браузере.";
+  updateSceneText = () => {
+    $("loading").hidden = false;
+    $("loading").textContent =
+      lang === "ru"
+        ? "Не удалось открыть 3D. Проверь, включён ли WebGL 2 в браузере."
+        : "Could not load the 3D model. Make sure WebGL 2 is enabled in your browser.";
+  };
+  updateSceneText();
   console.error(err);
 }

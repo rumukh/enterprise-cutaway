@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -7,10 +7,13 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#070e17" />
-    <title>USS Enterprise · NCC-1701 — 3D-разрез</title>
+    <title data-ru="USS Enterprise · NCC-1701 — 3D-разрез">
+      USS Enterprise · NCC-1701 — 3D Cutaway
+    </title>
     <meta
       name="description"
-      content="Интерактивная модель корабля оригинального Star Trek. Загляни на мостик, в машинное отделение и ангар шаттлов."
+      content="Explore the original Star Trek USS Enterprise in 3D, from the bridge and main engineering to the shuttle bay."
+      data-ru="Интерактивная модель корабля оригинального Star Trek. Загляни на мостик, в машинное отделение и ангар шаттлов."
     />
     <link
       rel="icon"
@@ -22,34 +25,67 @@
     <canvas id="sky"></canvas
     ><canvas
       id="scene"
-      aria-label="Интерактивная 3D-модель USS Enterprise"
+      aria-label="Interactive 3D model of the USS Enterprise"
+      data-ru="Интерактивная 3D-модель USS Enterprise"
       tabindex="0"
     ></canvas>
-    <div id="loading">Сборка модели…</div>
+    <div id="loading" data-ru="Сборка модели…">Building the model…</div>
     <div id="pins"></div>
     <header>
       <div>
         <div class="kicker">
-          <i></i> КЛАСС CONSTITUTION <span>/</span> XXIII ВЕК
+          <i></i><strong data-ru="КЛАСС CONSTITUTION">CONSTITUTION CLASS</strong
+          ><span>/</span><strong data-ru="XXIII ВЕК">23RD CENTURY</strong>
         </div>
         <h1>U.S.S. Enterprise <small>NCC-1701</small></h1>
       </div>
       <div class="actions">
+        <div id="languages" role="group" aria-label="Language" data-ru="Язык">
+          <button
+            lang="en"
+            aria-label="English"
+            title="English"
+            aria-pressed="true"
+          >
+            EN
+          </button>
+          <button
+            lang="ru"
+            aria-label="Русский"
+            title="Русский"
+            aria-pressed="false"
+          >
+            RU
+          </button>
+        </div>
         <button
           id="labels"
-          aria-label="Подписи"
-          title="Подписи"
+          aria-label="Labels"
+          title="Labels"
+          data-ru="Подписи"
           aria-pressed="true"
         >
           <svg viewBox="0 0 24 24">
             <circle cx="5" cy="17" r="2.5" />
             <path d="M7 15l7-8h7M14 11h7" />
-          </svg></button
-        ><button id="full" aria-label="На весь экран" title="На весь экран">
+          </svg>
+        </button>
+        <button
+          id="full"
+          aria-label="Full screen"
+          title="Full screen"
+          data-ru="На весь экран"
+        >
           <svg viewBox="0 0 24 24">
             <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
-          </svg></button
-        ><button id="info" aria-label="О модели" title="О модели">
+          </svg>
+        </button>
+        <button
+          id="info"
+          aria-label="About the model"
+          title="About the model"
+          data-ru="О модели"
+        >
           <svg viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 11v6m0-10v.5" />
@@ -58,77 +94,117 @@
       </div>
     </header>
     <section id="tools">
-      <button id="plus" title="Приблизить" aria-label="Приблизить">+</button
-      ><button id="minus" title="Отдалить" aria-label="Отдалить">−</button
-      ><button id="home" title="Исходный ракурс" aria-label="Исходный ракурс">
+      <button
+        id="plus"
+        title="Zoom in"
+        aria-label="Zoom in"
+        data-ru="Приблизить"
+      >
+        +
+      </button>
+      <button
+        id="minus"
+        title="Zoom out"
+        aria-label="Zoom out"
+        data-ru="Отдалить"
+      >
+        −
+      </button>
+      <button
+        id="home"
+        title="Reset view"
+        aria-label="Reset view"
+        data-ru="Исходный ракурс"
+      >
         <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6" /></svg>
       </button>
     </section>
     <aside hidden>
-      <button id="close" aria-label="К общему виду">×</button>
+      <button id="close" aria-label="Back to overview" data-ru="К общему виду">
+        ×
+      </button>
       <div id="num" class="kicker"></div>
       <h2 id="title"></h2>
       <p id="desc"></p>
     </aside>
     <footer>
       <div class="row">
-        <div class="hint">Вращай мышью · Колесо — масштаб · ПКМ — сдвиг</div>
+        <div
+          class="hint"
+          data-ru="Вращай мышью · Колесо — масштаб · ПКМ — сдвиг"
+        >
+          Drag to rotate · Scroll to zoom · Right-drag to pan
+        </div>
         <div id="modes">
           <button data-mode="cut" aria-pressed="true">
             <svg viewBox="0 0 24 24">
               <path
                 d="M12 3l9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9M8 6l9 5v8"
               /></svg
-            >Разрез</button
-          ><button data-mode="hull" aria-pressed="false">
+            ><span data-ru="Разрез">Cutaway</span>
+          </button>
+          <button data-mode="hull" aria-pressed="false">
             <svg viewBox="0 0 24 24">
               <path d="M12 3l9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9" /></svg
-            >Корпус</button
-          ><button data-mode="frame" aria-pressed="false">
+            ><span data-ru="Корпус">Hull</span>
+          </button>
+          <button data-mode="frame" aria-pressed="false">
             <svg viewBox="0 0 24 24">
               <path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" /></svg
-            >Каркас
+            ><span data-ru="Каркас">Frame</span>
           </button>
         </div>
         <button id="side">
-          Вид сбоку
-          <svg viewBox="0 0 24 24">
+          <span data-ru="Вид сбоку">Side view</span
+          ><svg viewBox="0 0 24 24">
             <path d="M3 12h18m-5-5 5 5-5 5M3 7v10" />
           </svg>
         </button>
       </div>
-      <nav aria-label="Отсеки корабля"></nav>
+      <nav aria-label="Ship sections" data-ru="Отсеки корабля"></nav>
     </footer>
     <dialog>
-      <button id="dismiss" aria-label="Закрыть">×</button>
-      <div class="kicker">NCC-1701 &nbsp; / &nbsp; О МОДЕЛИ</div>
-      <h2>Enterprise в разрезе</h2>
+      <button id="dismiss" aria-label="Close" data-ru="Закрыть">×</button>
+      <div class="kicker" data-ru="NCC-1701  /  О МОДЕЛИ">
+        NCC-1701 / ABOUT THE MODEL
+      </div>
+      <h2 data-ru="Enterprise в разрезе">Inside the Enterprise</h2>
       <p>
-        Фанатская 3D-реконструкция корабля из оригинального сериала «Звёздный
-        путь». Ориентир — иллюстрация Мэттью Кушмана, которую он разбирает с
-        Адамом Сэвиджем в
+        <span
+          data-ru="Фанатская 3D-реконструкция корабля из оригинального сериала «Звёздный путь». Ориентир — иллюстрация Мэттью Кушмана, которую он разбирает с Адамом Сэвиджем в"
+          >This fan-made 3D model of the Enterprise from the original Star Trek
+          series is based on Matthew Cushman’s cutaway illustration, which he
+          explores with Adam Savage on</span
+        >
         <a href="https://youtu.be/9nTZTJHBCAs" target="_blank" rel="noopener"
           >Tested ↗</a
         >.
       </p>
-      <p>
-        Один разрез не определяет планировку в глубину. Размеры, комнаты,
-        механизмы и их расположение приблизительны. Геометрия построена
-        программно, без использования изображения постера.
+      <p
+        data-ru="Один разрез не определяет планировку в глубину. Размеры, комнаты, механизмы и их расположение приблизительны. Геометрия построена программно, без использования изображения постера."
+      >
+        A single cutaway can’t show what lies behind every wall. Dimensions,
+        room layouts and machinery are approximate. The model is built entirely
+        in code, without using the poster image.
       </p>
-      <p>
-        Один палец или левая кнопка — вращение. Два пальца или колесо — масштаб.
-        Два пальца вместе или правая кнопка — сдвиг. Выбери отсек внизу, чтобы
-        рассмотреть его. Двойной щелчок по детали — центрировать и приблизить.
+      <p
+        data-ru="Один палец или левая кнопка — вращение. Два пальца или колесо — масштаб. Два пальца вместе или правая кнопка — сдвиг. Выбери отсек внизу, чтобы рассмотреть его. Двойной щелчок по детали — центрировать и приблизить."
+      >
+        Drag with one finger or the left mouse button to rotate. Pinch or scroll
+        to zoom. Drag with two fingers or the right mouse button to pan. Choose
+        a section below for a closer look, or double-click a detail to center it
+        and zoom in.
       </p>
       <p>
         <a
           href="https://github.com/rumukh/enterprise-cutaway"
           target="_blank"
           rel="noopener"
-          >Исходный код ↗</a
+          data-ru="Исходный код ↗"
+          >Source code ↗</a
         >
-        · Three.js · Неофициальный проект
+        · Three.js ·
+        <span data-ru="Неофициальный проект">Unofficial fan project</span>
       </p>
     </dialog>
     <script type="module" src="scene.js"></script>

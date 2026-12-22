@@ -92,7 +92,7 @@ header {
 }
 .kicker,
 .pin,
-nav span,
+nav span:first-child,
 small,
 #loading {
   font:
@@ -220,7 +220,7 @@ nav button[aria-pressed="true"] {
   background: #ffb15d24;
   color: var(--accent);
 }
-nav span {
+nav span:first-child {
   letter-spacing: 0;
   font-weight: 400;
 }
@@ -602,8 +602,91 @@ aside,
   }
 }
 @media (max-width: 520px) {
-  .pin.rev b { right: 41px; }
-  .pin.rev svg { width: 32px; }
-  .pin.warp b { left: 6px; }
-  .pin.warp svg { width: 19px; }
+  .pin.rev b {
+    right: 41px;
+  }
+  .pin.rev svg {
+    width: 32px;
+  }
+  .pin.warp b {
+    left: 6px;
+  }
+  .pin.warp svg {
+    width: 19px;
+  }
+}
+#languages {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px;
+  font:
+    bold 13px "Courier New",
+    monospace;
+  color: var(--dim);
+}
+#languages button {
+  border: none;
+  min-height: 0;
+  height: 100%;
+  width: 36px;
+  border-radius: 8px;
+  background: transparent;
+}
+#languages button[aria-pressed="true"] {
+  background: #ffb15d21;
+  color: var(--accent);
+}
+#languages button:hover {
+  color: white;
+}
+@media (max-width: 440px) {
+  #languages button {
+    width: 31px;
+  }
+  header .kicker {
+    font-size: 9px;
+    letter-spacing: 0.65px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  header .kicker i {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(19px, 6.1vw, 26px);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 389px) {
+  header .kicker span,
+  header .kicker strong:last-child {
+    display: none;
+  }
+  .actions {
+    gap: 3px;
+  }
+  .actions button {
+    width: 32px;
+  }
+  #languages button {
+    width: 28px;
+  }
+  header {
+    left: 12px;
+    right: 12px;
+  }
+}
+@media (max-width: 480px) and (max-height: 570px) {
+  small {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  html[lang="en"] .pin.warp b {
+    left: -10px;
+  }
 }

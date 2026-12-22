@@ -1,5 +1,9 @@
 # U.S.S. Enterprise · NCC-1701
 
+[Explore the 3D cutaway](https://rumukh.github.io/enterprise-cutaway/?lang=en) · [Русская версия](https://rumukh.github.io/enterprise-cutaway/?lang=ru)
+
+English is the default. Use **EN / RU** to switch languages without changing the view. Your browser remembers your selection. Add `?lang=en` or `?lang=ru` before a section link (e.g. `?lang=en#bridge`) to open it in a specific language.
+
 [Открыть интерактивную модель](https://rumukh.github.io/enterprise-cutaway/) · [Мостик](https://rumukh.github.io/enterprise-cutaway/#bridge) · [Ангар](https://rumukh.github.io/enterprise-cutaway/#hangar) · [Коллектор](https://rumukh.github.io/enterprise-cutaway/#collector)
 
 Неофициальная 3D-реконструкция корабля из оригинального «Звёздного пути». Ориентир — продольный разрез художника **Matthew Cushman** в [Adam Savage’s Tested](https://www.youtube.com/watch?v=9nTZTJHBCAs). [Страница оригинального постера у Factory Entertainment](https://factoryent.com/products/star-trek-the-original-series-enterprise-cutaway-poster-by-matthew-cushman).
