@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
@@ -15,6 +16,37 @@ const browser = await chromium.launch({
   ],
 });
 try {
+  if (offline) {
+    const page = await browser.newPage({ offline: true });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setContent(
+      '<iframe width="740" height="700" sandbox="allow-scripts"></iframe>',
+    );
+    await page.evaluate(
+      (html) => {
+        document.querySelector("iframe").srcdoc = html;
+      },
+      readFileSync(new URL(base), "utf8"),
+    );
+    const ui = page.frameLocator("iframe");
+    await ui.locator("nav button").first().click();
+    await ui.locator("#close").click();
+    await ui.locator("#languages [lang=ru]").click();
+    await ui.locator("#crew").click();
+    await ui.locator("[data-shot=sickbay]").click();
+    assert.deepEqual(errors, []);
+    assert.equal(await ui.locator("#title").textContent(), "Медотсек");
+    await ui.locator("#next-detail").click();
+    assert.equal(await ui.locator("#title").textContent(), "Лаборатория");
+    await ui.locator("#close").click();
+    assert(await ui.locator("aside").isHidden());
+    assert.deepEqual(errors, []);
+    console.log(
+      "OK: offline sandboxed srcdoc, sections, language, close-ups, next and reset",
+    );
+    await page.close();
+  }
   for (const [width, height, touch] of [
     [1280, 800, false],
     [390, 844, true],

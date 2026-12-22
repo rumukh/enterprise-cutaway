@@ -143,6 +143,16 @@ const labels = Array.from(document.querySelectorAll("[data-ru]"), (el) => {
     if (el.hasAttribute("title")) el.title = value;
   };
 });
+// In a chat preview (sandboxed srcdoc) the camera still works, but the
+// document may have an opaque origin and no writable URL or local storage.
+function saveLink(url) {
+  if (location.protocol === "about:") return;
+  try {
+    history.replaceState(null, "", url);
+  } catch (error) {
+    if (error.name !== "SecurityError") throw error;
+  }
+}
 function initialLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
   if (requested === "ru" || requested === "en") return requested;
@@ -173,7 +183,7 @@ for (const choice of choices)
     const url = new URL(location.href);
     if (url.searchParams.has("lang")) {
       url.searchParams.set("lang", lang);
-      history.replaceState(null, "", url);
+      saveLink(url);
     }
     translate();
   };
@@ -350,8 +360,7 @@ function start() {
     render();
   }
   function overview(side = false) {
-    if (selected >= 0)
-      history.replaceState(null, "", location.pathname + location.search);
+    if (selected >= 0) saveLink(location.pathname + location.search);
     selected = -1;
     tour.select(null);
     panel.hidden = true;
@@ -371,7 +380,7 @@ function start() {
     if (mode === "hull") switchMode("cut");
     selected = i;
     tour.select(view);
-    history.replaceState(null, "", "#" + (view?.path ?? anchors[i]));
+    saveLink("#" + (view?.path ?? anchors[i]));
     const { xyz, width, dir } = stops[i];
     updatePanel(i);
     panel.hidden = false;
