@@ -412,9 +412,6 @@ a {
     bottom: 165px;
   }
   #side {
-    position: fixed;
-    right: var(--pad);
-    bottom: 119px;
     font-size: 12px;
     padding: 0 10px;
     min-height: 33px;
@@ -427,7 +424,7 @@ a {
     padding: 0 7px;
   }
   footer {
-    bottom: max(12px, env(safe-area-inset-bottom));
+    bottom: max(12px, var(--bottom-inset, env(safe-area-inset-bottom)));
   }
   aside {
     bottom: 121px;
@@ -572,12 +569,46 @@ aside,
   border-radius: 10px;
   border: 1px solid var(--line);
 }
-@media (max-width: 760px) and (min-height: 571px) {
-  body:has(aside:not([hidden])) #side {
-    display: none;
+/* Keep both rows in flow: the browser inset moves the whole toolbar. */
+@media (max-width: 760px) and (min-height: 571px), (max-width: 480px) {
+  .row {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "tools side" "modes modes";
+    gap: 8px 10px;
+    justify-content: center;
+    margin-bottom: 9px;
+  }
+  #tools {
+    grid-area: tools;
+    position: static;
+    flex-direction: row;
+    justify-self: start;
+    padding: 0;
+    pointer-events: auto;
+  }
+  #tools button {
+    width: 40px;
+    height: 36px;
+    min-height: 36px;
+  }
+  #side {
+    grid-area: side;
+    position: static;
+    margin: 0;
+    min-height: 38px;
+  }
+  #modes {
+    grid-area: modes;
+    justify-content: space-between;
   }
   aside {
-    bottom: max(128px, calc(108px + env(safe-area-inset-bottom)));
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: min(100%, 360px);
+    max-width: 100%;
+    margin: 0 auto 10px;
   }
   .detail nav {
     margin-inline: 0;
@@ -686,7 +717,25 @@ aside,
   }
 }
 @media (max-width: 520px) {
-  html[lang="en"] .pin.warp b {
+  .pin.warp b {
     left: -10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .pin.down:not(.rev) b {
+    left: 24px;
+  }
+  .pin.down:not(.rev) svg {
+    width: 16px;
+  }
+  .pin.rev b {
+    right: 30px;
+  }
+  .pin.rev svg {
+    width: 22px;
+  }
+  .pin.warp b {
+    left: -18px;
   }
 }

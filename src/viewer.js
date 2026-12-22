@@ -295,7 +295,12 @@ function start() {
     renderer.render(scene, camera);
     $("pins").hidden = !showPins || selected !== -1 || camera.zoom > 1.45;
     if (!$("pins").hidden) {
-      const taken = [];
+      const taken = [
+        $("tools"),
+        $("side"),
+        $("modes"),
+        document.querySelector("header"),
+      ].map((el) => el.getBoundingClientRect());
       for (const [e, v, i] of pins) {
         const p = v.clone().project(camera);
         e.style.setProperty(

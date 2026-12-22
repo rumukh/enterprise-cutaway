@@ -19,6 +19,12 @@ try {
     if (m.type() === "error") errors.push(m.text());
     console.log(m.type(), m.text().slice(0, 320));
   });
+  // Treat unversioned assets as stale: an upgrade must not request them.
+  const stale = [];
+  await page.route(/\/(scene\.js|style\.css)$/, (route) => {
+    stale.push(route.request().url());
+    return route.abort();
+  });
   await page.goto(process.argv[2] || "http://127.0.0.1:8080/", {
     waitUntil: "networkidle",
   });
@@ -29,6 +35,7 @@ try {
         quality: 90,
       });
   };
+  assert.deepEqual(stale, []);
   const base = page.url();
   const language = async (lang) => {
     assert.equal(await page.locator("html").getAttribute("lang"), lang);
@@ -142,11 +149,54 @@ try {
     ),
   );
 
+  await page.setViewportSize({ width: 340, height: 624 });
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--bottom-inset", "34px"),
+  );
+  for (const lang of ["ru", "en"]) {
+    await choose(lang);
+    await language(lang);
+    const collisions = await page.evaluate(() => {
+      const controls = [
+        ...document.querySelectorAll(
+          "#tools,#side,#modes,nav,#languages,header>div:first-child,.pin:not([hidden]) b",
+        ),
+      ];
+      const overlaps = [];
+      for (const [i, node] of controls.entries()) {
+        const a = node.getBoundingClientRect();
+        for (const other of controls.slice(i + 1)) {
+          const b = other.getBoundingClientRect();
+          if (
+            a.left < b.right &&
+            a.right > b.left &&
+            a.bottom > b.top &&
+            a.top < b.bottom
+          )
+            overlaps.push([node.innerText, other.innerText]);
+        }
+      }
+      return overlaps;
+    });
+    assert.deepEqual(collisions, []);
+    assert.equal(await page.locator(".pin:not([hidden])").count(), 4);
+    await snap("compact-" + lang);
+  }
+  await page.click("[data-mode=frame]");
+  assert.equal(
+    await page.locator("[data-mode=frame]").getAttribute("aria-pressed"),
+    "true",
+  );
+  await page.click("#side");
+  await page.click("[data-mode=cut]");
+  await page.evaluate(() =>
+    document.documentElement.style.removeProperty("--bottom-inset"),
+  );
   await page.setViewportSize({ width: 844, height: 390 });
   await snap("landscape");
   assert.deepEqual(errors, []);
   console.log(
-    "OK: default EN, RU, saved choice, URL overrides, camera preserved, 3 modes, 8 stops, 4 viewports",
+    "OK: default EN, RU, saved choice, URL overrides, camera preserved, 3 modes, 8 stops, 5 viewports, versioned assets, compact toolbar",
   );
 } finally {
   await browser.close();

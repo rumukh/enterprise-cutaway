@@ -93,42 +93,50 @@
         </button>
       </div>
     </header>
-    <section id="tools">
-      <button
-        id="plus"
-        title="Zoom in"
-        aria-label="Zoom in"
-        data-ru="Приблизить"
-      >
-        +
-      </button>
-      <button
-        id="minus"
-        title="Zoom out"
-        aria-label="Zoom out"
-        data-ru="Отдалить"
-      >
-        −
-      </button>
-      <button
-        id="home"
-        title="Reset view"
-        aria-label="Reset view"
-        data-ru="Исходный ракурс"
-      >
-        <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6" /></svg>
-      </button>
-    </section>
-    <aside hidden>
-      <button id="close" aria-label="Back to overview" data-ru="К общему виду">
-        ×
-      </button>
-      <div id="num" class="kicker"></div>
-      <h2 id="title"></h2>
-      <p id="desc"></p>
-    </aside>
     <footer>
+      <aside hidden>
+        <button
+          id="close"
+          aria-label="Back to overview"
+          data-ru="К общему виду"
+        >
+          ×
+        </button>
+        <div id="num" class="kicker"></div>
+        <h2 id="title"></h2>
+        <p id="desc"></p>
+      </aside>
+
       <div class="row">
+        <section id="tools">
+          <button
+            id="plus"
+            title="Zoom in"
+            aria-label="Zoom in"
+            data-ru="Приблизить"
+          >
+            +
+          </button>
+          <button
+            id="minus"
+            title="Zoom out"
+            aria-label="Zoom out"
+            data-ru="Отдалить"
+          >
+            −
+          </button>
+          <button
+            id="home"
+            title="Reset view"
+            aria-label="Reset view"
+            data-ru="Исходный ракурс"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6" />
+            </svg>
+          </button>
+        </section>
+
         <div
           class="hint"
           data-ru="Вращай мышью · Колесо — масштаб · ПКМ — сдвиг"
