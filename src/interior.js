@@ -6,6 +6,18 @@ import { prints } from "./displays.js";
 // All positions passed to this builder are local to a set, including seats and hands.
 // A distant view keeps the same silhouettes; detailed figures are made on first visit.
 export class Interior extends Kit {
+  views = new Map();
+  mark(id, point, dir, width) {
+    this.views.set(id, {
+      xyz: V(...point)
+        .applyMatrix4(this.frame)
+        .toArray(),
+      dir: V(...dir)
+        .transformDirection(this.frame)
+        .toArray(),
+      width,
+    });
+  }
   actors = [];
   labels = [];
   shadows = [];

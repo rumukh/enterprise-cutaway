@@ -2,6 +2,7 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Interior } from "./interior.js";
 import { bridge } from "./bridge.js";
+import { saucerRoom, hullRoom } from "./rooms.js";
 
 // Metres. Bow to -X, dorsal +Y. The camera looks into the +Z cut.
 const pi = Math.PI,
@@ -242,112 +243,6 @@ export function buildShip() {
       },
     ],
   ];
-  function consoleAt(x, y, z, w) {
-    box(x, y + 0.51, z, w, 1, 0.62, steel);
-    box(x, y + 1.08, z, w, 0.18, 0.72, black);
-    box(x, y + 1.52, z - 0.28, w, 0.85, 0.14, dark);
-    for (let k = 0; k < 4; k++) {
-      box(
-        x + (w * (k - 1.5)) / 4.3,
-        y + 1.54,
-        z - 0.2,
-        w * 0.187,
-        0.53,
-        0.04,
-        [blue, teal, black, blue][k],
-      );
-      box(
-        x + (w * (k - 1.5)) / 4.3,
-        y + 1.6,
-        z - 0.169,
-        w * 0.12,
-        0.065,
-        0.03,
-        [glow, lamp, fire, mint][k],
-      );
-      box(
-        x + (w * (k - 1.5)) / 4.3,
-        y + 1.19,
-        z + 0.18,
-        w * 0.13,
-        0.05,
-        0.12,
-        k % 2 ? fire : lamp,
-      );
-    }
-  }
-  function chair(x, y, z) {
-    cyl(x, y + 0.33, z, 0.14, 0.66, silver);
-    box(x, y + 0.63, z, 0.84, 0.22, 0.8, red);
-    box(x + 0.37, y + 1, z, 0.16, 0.85, 0.8, wine, 0.1);
-  }
-  function cabin(w, h, i) {
-    box(0, h * 0.5, -3.1, w, h, 0.18, i % 3 ? seam : steel);
-    box(-w / 2, h * 0.5, -1.55, 0.19, h, 3.2, white);
-    box(-w / 2, h * 0.5, 0.05, 0.26, h, 0.14, red);
-    box(0, h - 0.26, -1.5, w * 0.62, 0.09, 0.32, i % 4 ? lamp : glow);
-    box(0, h - 0.49, -2.95, w, 0.14, 0.08, red);
-    box(w * 0.28, 1.12, -2.94, 1.52, 2.24, 0.12, dark);
-    box(w * 0.28, 1.06, -2.85, 1.27, 2.1, 0.08, i % 2 ? red : teal);
-    box(w * 0.28, 1, -2.77, 0.05, 2, 0.07, black);
-    if (i % 7 === 3) {
-      // transporter pads
-      for (let j = 0; j < 3; j++) {
-        let x = -1.84 + j * 1.42;
-        cyl(x, 0.13, -1.35, 0.64, 0.22, brass);
-        cyl(x, 0.27, -1.35, 0.5, 0.06, glow);
-        cyl(x, 2.73, -1.35, 0.54, 0.15, white);
-        cyl(x, 2.63, -1.35, 0.46, 0.08, lamp);
-      }
-      for (let j = 0; j < 12; j++)
-        box(
-          -2.54 + j * 0.316,
-          1.37,
-          -2.72,
-          0.12,
-          2.25,
-          0.2,
-          j % 2 ? brass : copper,
-        );
-    } else if (i % 7 === 5) {
-      // briefing room
-      cyl(-0.44, 0.42, -1.57, 0.22, 0.84, steel);
-      cyl(-0.44, 0.88, -1.57, 1.01, 0.13, white);
-      box(-0.57, 1.07, -1.6, 0.49, 0.3, 0.11, dark);
-      box(-0.57, 1.07, -1.53, 0.39, 0.2, 0.03, blue);
-      chair(0.88, 0, -1.5);
-      local(-1.84, 0, -1.5, pi, () => chair(0, 0, 0));
-      box(-0.7, 1.88, -2.83, 2.6, 1.03, 0.17, black);
-      box(-0.7, 1.88, -2.72, 2.3, 0.83, 0.07, blue);
-      orb(-0.75, 1.9, -2.66, 0.37, 0.37, 0.08, glow);
-    } else if (i % 4 === 0) {
-      for (let k = -1; k <= 1; k++) {
-        cyl(k * 1.18, 0.94, -1.4, 0.48, 1.8, teal);
-        cyl(k * 1.18, 1.88, -1.4, 0.52, 0.14, brass);
-        cyl(k * 1.18, 0.4, -1.4, 0.5, 0.12, glow);
-      }
-    } else if (i % 4 === 1) {
-      box(-0.6, 0.54, -1.74, 2.54, 0.86, 1.26, steel);
-      box(-0.6, 1, -1.74, 2.6, 0.23, 1.3, white);
-      box(-1.52, 1.2, -1.74, 0.6, 0.2, 1.05, blue);
-      box(-0.85, 1.89, -2.93, 1.51, 0.58, 0.12, black);
-      box(-0.9, 1.89, -2.83, 1.18, 0.09, 0.08, mint);
-    } else {
-      consoleAt(-0.65, 0, -2.1, 2.54);
-      chair(0.03, 0, -0.86);
-    }
-    if (i % 3 === 0) {
-      const [turn, options] = idle[(i / 3) % idle.length];
-      person(
-        w * 0.29,
-        0.02,
-        -0.57,
-        ["command", "science", "support"][(i / 3) % 3],
-        turn,
-        options,
-      );
-    }
-  }
   const sx = -82,
     lo = 0.11,
     hi = 2.48;
@@ -444,6 +339,7 @@ export function buildShip() {
   }
   // Impulse vents on the aft rim.
   for (let k = -4; k <= 4; k++) {
+    if (k === 2) use("covers");
     box(-19.7, 14.8, k * 1.6, 3.7, 3.1, 1.6, dark);
     box(-17.8, 14.8, k * 1.6, 0.1, 1.9, 1.1, fire);
   }
@@ -494,11 +390,13 @@ export function buildShip() {
           for (let j = 0; j < count; j++) {
             let w = (reach - 3) / count;
             const t = 3 + (j + 0.5) * w;
-            local(t, y, 0, a === hi ? pi : 0, () => cabin(w, 2.98, j + 3 * i));
+            local(t, y, 0, a === hi ? pi : 0, () =>
+              furnish(saucerRoom, w, i, j, a === hi),
+            );
           }
         if (i === 4 || i === 5)
           for (let j = 0; j < 8; j++)
-            box(38 + j * 2.9, y - 0.57, 0, 1.78, 0.14, 0.28, glow);
+            box(38 + j * 2.9, y - 0.141, 0, 1.78, 0.078, 0.35, glow);
       });
     if (i === 4)
       for (let a = hi + 0.11; a < tau; a += 0.134)
@@ -666,7 +564,7 @@ export function buildShip() {
     const end = j < -1 ? 19 : j === 4 ? 6 : 23;
     for (let i = -39; i < end; i += 6) {
       if ((j === 1 || j === 2) && i > -22 && i < 0) continue;
-      local(i, y + 0.1, 1, 0, () => cabin(6, 3, j + 8 + (i + 39) / 6));
+      local(i, y + 0.1, 1, 0, () => furnish(hullRoom, j, (i + 39) / 6));
     }
   }
   // Machinery and a two-level engineering gallery.
@@ -706,7 +604,7 @@ export function buildShip() {
       [copper, glow, brass, blue][k],
     );
   for (let x = -38; x <= 10; x += 4) {
-    cyl(x, -45.5, 0, 1.65, 3.34, teal);
+    cyl(x, -45.76, 0, 1.65, 2.85, teal);
     cyl(x, -46.1, 0, 1.73, 0.4, red);
   }
   // Navigation dish: concentric copper channels and the projecting antenna.
@@ -1010,6 +908,7 @@ export function buildShip() {
   groups.inside.add(interior.root);
   return {
     ship,
+    views: sets.views,
     detail(pixels, camera) {
       if (groups.inside.visible) interior.update(pixels, camera);
     },

@@ -199,5 +199,5 @@ export const shared = {
     });
   },
   book: (kit) =>
-    kit.at(0, 0.02, 0.03, [0.75, 0, 0], () => book(kit, 0, 0, 0, 0xa8483a)),
+    kit.at(0, 0.02, 0.03, [-0.69, 0, 0], () => book(kit, 0, 0, 0, 0xa8483a)),
 };
