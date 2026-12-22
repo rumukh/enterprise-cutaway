@@ -739,3 +739,328 @@ aside,
     left: -18px;
   }
 }
+
+/* A single entrance to the close-ups; the eight ship sections stay in place. */
+#explore {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+#crew {
+  border: 1px solid #ffb15d90;
+  background: var(--panel);
+  color: var(--accent);
+  min-height: 40px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 11px;
+}
+#crew:hover,
+.inspecting #crew {
+  background: #32251b;
+  color: #ffd0a2;
+}
+#crew .short {
+  display: none;
+}
+#crew svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 1540px) {
+  #explore .hint {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  #crew .long {
+    display: none;
+  }
+  #crew .short {
+    display: inline;
+  }
+}
+@media (max-width: 760px) and (min-height: 571px), (max-width: 480px) {
+  .row {
+    grid-template-columns: auto auto auto;
+    grid-template-areas: "tools crew side" "modes modes modes";
+    gap: 7px;
+  }
+  #explore {
+    grid-area: crew;
+    justify-self: center;
+  }
+  #tools button {
+    width: 35px;
+  }
+  #crew {
+    min-height: 38px;
+    font-size: 13px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  #side {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 389px) {
+  #side svg {
+    display: none;
+  }
+  #side {
+    padding: 0 7px;
+  }
+  #tools button {
+    width: 31px;
+  }
+  #crew {
+    font-size: 12px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .row {
+    column-gap: 5px;
+  }
+}
+@media (max-width: 329px) {
+  #crew svg {
+    display: none;
+  }
+}
+@media (max-height: 570px) and (min-width: 481px) {
+  #crew {
+    min-height: 33px;
+    font-size: 12px;
+    margin-right: 9px;
+    padding: 0 8px;
+  }
+}
+@media (min-width: 481px) and (max-width: 650px) and (max-height: 570px) {
+  #crew span.short,
+  #side svg,
+  #modes svg {
+    display: none;
+  }
+  #crew {
+    padding: 0 11px;
+  }
+}
+#directory {
+  width: min(680px, 94vw);
+  max-width: 94vw;
+  padding: 0 24px 24px;
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  scrollbar-color: #536474 transparent;
+  background: #0b1726;
+  border-radius: 16px;
+}
+#directory::backdrop {
+  background: #030916b8;
+  backdrop-filter: blur(6px);
+}
+.directory-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 22px 0 14px;
+  background: linear-gradient(#0b1726 84%, #0b1726ef);
+  border-bottom: 1px solid var(--line);
+}
+#leave-directory {
+  top: 17px;
+  right: 0;
+  color: #ddeaf4;
+  font-size: 24px;
+  background: #a0b3ca12;
+  border-radius: 50%;
+  width: 38px;
+}
+#directory-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#directory-list h3 {
+  grid-column: 1/-1;
+  margin: 12px 0 2px;
+  color: var(--dim);
+  font:
+    600 12px "Courier New",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+#directory-list button {
+  position: relative;
+  inset: auto;
+  min-height: 45px;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: normal;
+  padding: 7px 10px;
+  background: #92b9d80a;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+#directory-list button span:first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font:
+    600 12px "Courier New",
+    monospace;
+  color: var(--accent);
+}
+#directory-list button:hover,
+#directory-list button[aria-pressed="true"] {
+  background: #ffb15d18;
+  border-color: #ffb15db0;
+}
+.inspecting aside {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  display: flex;
+  gap: 3px;
+  margin: 0 auto 14px;
+  padding: 6px 7px;
+  align-items: center;
+  max-width: 100%;
+  width: min(454px, 100%);
+  background: #0a1422f2;
+  box-shadow: 0 6px 18px #0002;
+}
+.inspecting .caption {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.inspecting aside button {
+  position: static;
+  padding: 0;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--accent);
+}
+.inspecting #close {
+  color: var(--dim);
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+.inspecting #num {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inspecting h2 {
+  font-size: 19px;
+  margin: 4px 0 0;
+  letter-spacing: -0.025em;
+}
+@media (max-width: 760px) {
+  #directory {
+    padding: 0 12px 16px;
+  }
+  #directory-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #directory-list button {
+    font-size: 13px;
+    gap: 6px;
+    padding: 5px 7px;
+  }
+  #directory-list button span:first-child {
+    font-size: 11px;
+  }
+  .directory-head {
+    padding: 16px 0 11px;
+  }
+  #directory-title {
+    font-size: 20px;
+  }
+  #leave-directory {
+    top: 11px;
+    width: 36px;
+  }
+  .inspecting aside {
+    margin-bottom: 8px;
+    padding: 4px;
+    gap: 0;
+  }
+  .inspecting #num {
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+  .inspecting h2 {
+    font-size: clamp(15px, 4.3vw, 18px);
+    margin-top: 2px;
+  }
+  .inspecting aside button {
+    min-width: 35px;
+  }
+}
+@media (max-height: 570px) {
+  .inspecting aside {
+    padding: 2px 4px;
+    margin-bottom: 5px;
+    max-width: 72vw;
+  }
+  .inspecting aside button {
+    min-width: 34px;
+    min-height: 31px;
+  }
+  .inspecting h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+  .inspecting #num {
+    display: none;
+  }
+  .inspecting.detail nav {
+    padding-block: 1px;
+  }
+  .directory-head {
+    padding: 10px 0;
+  }
+  .directory-head .kicker {
+    display: none;
+  }
+  #directory-title {
+    margin: 0;
+    font-size: 18px;
+  }
+  #leave-directory {
+    top: 3px;
+  }
+}
+
+@media (max-width: 379px) {
+  #directory-list button {
+    padding-inline: 5px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #directory-list button:last-child {
+    overflow-wrap: normal;
+  }
+  #directory-list button[data-shot="support"] {
+    font-size: 11px;
+  }
+}
+body.inspecting::before {
+  height: var(--hud-top);
+  background: linear-gradient(#030914fa, #030914a8 63%, transparent);
+}
+body.inspecting::after {
+  height: var(--hud-bottom);
+  background: linear-gradient(transparent, #030914a6 29%, #030914f7 84%);
+}

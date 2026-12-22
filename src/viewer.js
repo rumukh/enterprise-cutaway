@@ -1,14 +1,15 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildShip } from "./ship.js";
+import { createTour } from "./tour.js";
 const $ = (id) => document.getElementById(id),
   V = (...a) => new T.Vector3(...a);
 const stops = [
   {
     anchor: "bridge",
-    xyz: [-82, 30.7, 0],
-    width: 18,
-    dir: [-0.37, 0.27, 1],
+    xyz: [-81.7, 30.68, -0.22],
+    width: 12.75,
+    dir: [-0.275, 0.205, 1],
     pin: "rev",
     en: {
       name: "Bridge",
@@ -21,8 +22,8 @@ const stops = [
   },
   {
     anchor: "decks",
-    xyz: [-82, 14, 0],
-    width: 112,
+    xyz: [-78, 14, 0],
+    width: 123,
     dir: [-0.18, 0.19, 1],
     pin: null,
     en: {
@@ -66,8 +67,8 @@ const stops = [
   },
   {
     anchor: "engineering",
-    xyz: [-10, -29, 0],
-    width: 54,
+    xyz: [-12, -25.2, 0],
+    width: 32.6,
     dir: [-0.11, 0.16, 1],
     pin: null,
     en: {
@@ -82,7 +83,7 @@ const stops = [
   {
     anchor: "hangar",
     xyz: [41, -29, 0],
-    width: 50,
+    width: 44,
     dir: [0.18, 0.24, 1],
     pin: "down",
     en: {
@@ -218,7 +219,6 @@ function start() {
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1800),
     controls = new OrbitControls(camera, canvas);
   controls.zoomToCursor = true;
-  controls.maxZoom = 110;
   controls.minZoom = 0.48;
   controls.enableDamping = false;
   controls.rotateSpeed = 0.66;
@@ -262,7 +262,9 @@ function start() {
     $("pins").append(e);
     pins.push([e, V(...xyz), i]);
   });
+  const tour = createTour(stops, model, focus, () => selected);
   function updatePanel(i) {
+    if (tour.current) return tour.caption(lang);
     const { name, desc } = stops[i][lang];
     $("num").textContent =
       (lang === "ru" ? "ОТСЕК" : "SECTION") +
@@ -272,6 +274,7 @@ function start() {
     $("desc").textContent = desc;
   }
   updateSceneText = () => {
+    tour.translate(lang);
     buttons.forEach(
       (b, i) => (b.lastElementChild.textContent = stops[i][lang].name),
     );
@@ -298,6 +301,7 @@ function start() {
     if (!$("pins").hidden) {
       const taken = [
         $("tools"),
+        $("crew"),
         $("side"),
         $("modes"),
         document.querySelector("header"),
@@ -328,23 +332,28 @@ function start() {
       }
     }
   }
-  function pose(center, dir, width) {
+  function pose(center, dir, width, screenY = h < 570 ? 15 : 26) {
     const aim = V(...center),
       offset = V(...dir)
         .normalize()
         .multiplyScalar(700);
+    camera.setViewOffset(w, h, 0, screenY, w, h);
     camera.zoom = span / width;
     camera.position.copy(aim).add(offset);
     controls.target.copy(aim);
     camera.lookAt(aim);
     camera.updateProjectionMatrix();
+    // A programmatic pose may also emit a synchronous `change`. Draw it only once.
+    controls.removeEventListener("change", render);
     controls.update();
+    controls.addEventListener("change", render);
     render();
   }
   function overview(side = false) {
     if (selected >= 0)
       history.replaceState(null, "", location.pathname + location.search);
     selected = -1;
+    tour.select(null);
     panel.hidden = true;
     profile = side;
     buttons.forEach((b) => mark(b, false));
@@ -358,15 +367,17 @@ function start() {
     if (m === "hull" && selected !== -1) overview();
     else render();
   }
-  function focus(i) {
+  function focus(i, view = null) {
     if (mode === "hull") switchMode("cut");
     selected = i;
-    history.replaceState(null, "", "#" + anchors[i]);
+    tour.select(view);
+    history.replaceState(null, "", "#" + (view?.path ?? anchors[i]));
     const { xyz, width, dir } = stops[i];
     updatePanel(i);
     panel.hidden = false;
     buttons.forEach((b, j) => mark(b, j === i));
     buttons[i].scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (view) return pose(...tour.frame(w, h));
     pose(
       xyz,
       dir,
@@ -385,17 +396,16 @@ function start() {
     renderer.setSize(w, h, false);
     const safe = h < 570 ? 120 : 245;
     span = Math.max(w < 760 ? 330 : 346, (118 * w) / Math.max(h - safe, 140));
-    const height = (span * h) / w,
-      off = h < 570 ? 15 : 26;
+    const height = (span * h) / w;
+    controls.maxZoom = span / 0.92;
     Object.assign(camera, {
       left: -span / 2,
       right: span / 2,
       top: height / 2,
       bottom: -height / 2,
     });
-    camera.setViewOffset(w, h, 0, off, w, h);
     ready = true;
-    if (selected >= 0) focus(selected);
+    if (selected >= 0) focus(selected, tour.current);
     else overview(profile);
   }
   controls.addEventListener("change", render);
@@ -423,7 +433,7 @@ function start() {
     document.fullscreenElement
       ? document.exitFullscreen()
       : document.documentElement.requestFullscreen();
-  $("info").onclick = () => document.querySelector("dialog").showModal();
+  $("info").onclick = () => $("about").showModal();
   $("dismiss").onclick = () => $("dismiss").parentElement.close();
   document
     .querySelectorAll("[data-mode]")
@@ -447,7 +457,12 @@ function start() {
     zoom(2);
   });
   window.addEventListener("keydown", (e) => {
-    if (document.querySelector("dialog").open) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (tour.current && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault();
+      tour.step(e.key === "ArrowLeft" ? -1 : 1);
+      return;
+    }
     if (e.key === "Escape" || e.key === "Home") overview();
     if (e.key === "+" || e.key === "=") zoom(1.4);
     if (e.key === "-") zoom(1 / 1.4);
@@ -456,8 +471,11 @@ function start() {
   switchMode(mode);
   resize();
   function followSectionLink() {
-    const linked = anchors.indexOf(location.hash.slice(1));
-    if (linked !== -1) focus(linked);
+    const path = location.hash.slice(1),
+      view = tour.find(path),
+      linked = anchors.indexOf(path);
+    if (view) focus(view.section, view);
+    else if (linked !== -1) focus(linked);
     else if (selected !== -1) overview();
   }
   window.addEventListener("hashchange", followSectionLink);

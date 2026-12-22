@@ -143,7 +143,7 @@ function stations(k) {
   ];
   for (let i = 0; i < 8; i++) {
     const a = PI + ((i + 0.5) * PI) / 8,
-      r = 5.175;
+      r = 5.074;
     k.at(Math.cos(a) * r, -0.15, Math.sin(a) * r, -a - Q, () => {
       // Each bay has a canted CRT, service strip, working surface and undercut footwell.
       k.slab(0, 0.5, -0.064, 2.062, 1, 0.4, 0x424753);
@@ -237,8 +237,8 @@ function stations(k) {
   }
 }
 export function bridge(k) {
-  k.mark("helm", [-1.278, 0.826, 0.037], [-0.252, 0.258, 1], 4.811);
-  k.mark("watch", [0.593, 0.832, -0.071], [-0.5, 0.165, 1], 3.478);
+  k.mark("helm", [-1.128, 1.055, 0.037], [-0.252, 0.21, 1], 5.16);
+  k.mark("watch", [0.593, 1.04, -0.071], [-0.5, 0.14, 1], 4.284);
   k.mark("comms", [2.336, 1.001, -0.416], [0.052, 0.105, 1], 4.045);
   // Deck zero is the top surface of the command platform, not the base of the dome.
   k.rod(0, -0.253, 0, 5.96, 0.204, 0x434955);
@@ -278,7 +278,7 @@ export function bridge(k) {
     rank: 1,
     head: [0.08, -0.08, -0.05],
   });
-  k.person(-2.649, 0, -1.93, "science", 0.71, {
+  k.person(0.284, 0, -2.698, "science", -0.604, {
     id: 8,
     pose: "rest",
     head: [0.1, 0.155],

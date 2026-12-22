@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "preview": "python3 -m http.server 8080 --bind 127.0.0.1 -d docs",
-    "test": "node test.mjs"
+    "test": "node test.mjs",
+    "test:tour": "node test-tour.mjs"
   },
   "dependencies": {
     "three": "^0.180.0"

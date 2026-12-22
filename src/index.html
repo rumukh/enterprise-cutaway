@@ -96,15 +96,33 @@
     <footer>
       <aside hidden>
         <button
+          id="prev-detail"
+          aria-label="Previous close-up"
+          data-ru="Предыдущий вид"
+          hidden
+        >
+          <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <div class="caption" aria-live="polite">
+          <div id="num" class="kicker"></div>
+          <h2 id="title"></h2>
+          <p id="desc"></p>
+        </div>
+        <button
+          id="next-detail"
+          aria-label="Next close-up"
+          data-ru="Следующий вид"
+          hidden
+        >
+          <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+        <button
           id="close"
           aria-label="Back to overview"
           data-ru="К общему виду"
         >
           ×
         </button>
-        <div id="num" class="kicker"></div>
-        <h2 id="title"></h2>
-        <p id="desc"></p>
       </aside>
 
       <div class="row">
@@ -137,11 +155,31 @@
           </button>
         </section>
 
-        <div
-          class="hint"
-          data-ru="Вращай мышью · Колесо — масштаб · ПКМ — сдвиг"
-        >
-          Drag to rotate · Scroll to zoom · Right-drag to pan
+        <div id="explore">
+          <button
+            id="crew"
+            aria-haspopup="dialog"
+            aria-controls="directory"
+            title="Crew & interiors"
+            aria-label="Crew & interiors"
+            data-ru="Экипаж и интерьеры"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="10" cy="7" r="3.5" />
+              <path
+                d="M3 20v-2.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5V20M16 4a3.4 3.4 0 0 1 0 6.4m2 2.5a5 5 0 0 1 3 4.6V20"
+              />
+            </svg>
+            <span class="long" data-ru="Экипаж и интерьеры"
+              >Crew &amp; interiors</span
+            ><span class="short" data-ru="Экипаж">Crew</span>
+          </button>
+          <div
+            class="hint"
+            data-ru="Вращай мышью · Колесо — масштаб · ПКМ — сдвиг"
+          >
+            Drag to rotate · Scroll to zoom · Right-drag to pan
+          </div>
         </div>
         <div id="modes">
           <button data-mode="cut" aria-pressed="true">
@@ -171,7 +209,7 @@
       </div>
       <nav aria-label="Ship sections" data-ru="Отсеки корабля"></nav>
     </footer>
-    <dialog>
+    <dialog id="about">
       <button id="dismiss" aria-label="Close" data-ru="Закрыть">×</button>
       <div class="kicker" data-ru="NCC-1701  /  О МОДЕЛИ">
         NCC-1701 / ABOUT THE MODEL
@@ -196,6 +234,12 @@
         in code, without using the poster image.
       </p>
       <p
+        data-ru="Кнопка «Экипаж» открывает список крупных планов. Листай их стрелками на экране или клавишами ← и →."
+      >
+        The crew button opens the close-up directory. Use the on-screen arrows
+        or the left and right arrow keys to move between views.
+      </p>
+      <p
         data-ru="Один палец или левая кнопка — вращение. Два пальца или колесо — масштаб. Два пальца вместе или правая кнопка — сдвиг. Выбери отсек внизу, чтобы рассмотреть его. Двойной щелчок по детали — центрировать и приблизить."
       >
         Drag with one finger or the left mouse button to rotate. Pinch or scroll
@@ -214,6 +258,24 @@
         · Three.js ·
         <span data-ru="Неофициальный проект">Unofficial fan project</span>
       </p>
+    </dialog>
+    <dialog id="directory" aria-labelledby="directory-title">
+      <div class="directory-head">
+        <div class="kicker" data-ru="NCC-1701 / КРУПНЫЙ ПЛАН">
+          NCC-1701 / CLOSE-UPS
+        </div>
+        <h2 id="directory-title" data-ru="Экипаж и интерьеры">
+          Crew &amp; interiors
+        </h2>
+        <button
+          id="leave-directory"
+          aria-label="Close directory"
+          data-ru="Закрыть список"
+        >
+          ×
+        </button>
+      </div>
+      <div id="directory-list"></div>
     </dialog>
     <script type="module" src="scene.js"></script>
   </body>

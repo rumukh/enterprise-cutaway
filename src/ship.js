@@ -533,7 +533,12 @@ export function buildShip() {
       box((x - 42) / 2, y, 1.07, x + 42, 0.28, 0.32, red);
     }
     if (j === 0 || j === -1) continue;
-    const end = j < -1 ? 19 : j === 4 ? 6 : 23;
+    // Beyond X = -6 the curved roof is too low for two full-height rooms.
+    // These two sets fit in the spare service bays beneath the flight deck.
+    if (j === -2)
+      for (let n = 0; n < 2; n++)
+        local(45 + n * 6, y + 0.1, 1, 0, () => furnish(hullRoom, 4, 6 + n));
+    const end = j < -1 ? 19 : j === 4 ? -6 : 23;
     for (let i = -39; i < end; i += 6) {
       if ((j === 1 || j === 2) && i > -22 && i < 0) continue;
       local(i, y + 0.1, 1, 0, () => furnish(hullRoom, j, (i + 39) / 6));
@@ -555,8 +560,9 @@ export function buildShip() {
       [copper, glow, brass, blue][k],
     );
   for (let x = -38; x <= 10; x += 4) {
-    cyl(x, -45.76, 0, 1.65, 2.85, teal);
-    cyl(x, -46.1, 0, 1.73, 0.4, red);
+    const bottom = -47.22 + Math.max(x + 11, 0) * 0.095;
+    cyl(x, (bottom - 44.34) * 0.5, 0, 1.65, -44.34 - bottom, teal);
+    cyl(x, bottom + 0.464, 0, 1.73, 0.226, red);
   }
   // Navigation dish: concentric copper channels and the projecting antenna.
   use("common");

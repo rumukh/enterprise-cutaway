@@ -136,7 +136,7 @@ try {
   await snap("mobileBridge");
   await page.click("#close");
   await page.click("#info");
-  assert(await page.locator("dialog").isVisible());
+  assert(await page.locator("#about").isVisible());
   await snap("about");
   await page.click("#dismiss");
   await page.setViewportSize({ width: 320, height: 640 });
@@ -159,7 +159,7 @@ try {
     const collisions = await page.evaluate(() => {
       const controls = [
         ...document.querySelectorAll(
-          "#tools,#side,#modes,nav,#languages,header>div:first-child,.pin:not([hidden]) b",
+          "#tools,#side,#crew,#modes,nav,#languages,header>div:first-child,.pin:not([hidden]) b",
         ),
       ];
       const overlaps = [];

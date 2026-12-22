@@ -4,6 +4,8 @@
 
 English is the default. Use **EN / RU** to switch languages without changing the view. Your browser remembers your selection. Add `?lang=en` or `?lang=ru` before a section link (e.g. `?lang=en#bridge`) to open it in a specific language.
 
+Choose **Crew & interiors** (on a phone, **Crew**) for 20 close-ups in the same rotating model. Try [the helm](https://rumukh.github.io/enterprise-cutaway/?lang=en#bridge/helm), [Sickbay](https://rumukh.github.io/enterprise-cutaway/?lang=en#decks/sickbay) or [the Galileo cabin](https://rumukh.github.io/enterprise-cutaway/?lang=en#hangar/galileo). Use the arrows to step through the watch.
+
 [Открыть интерактивную модель](https://rumukh.github.io/enterprise-cutaway/) · [Мостик](https://rumukh.github.io/enterprise-cutaway/#bridge) · [Ангар](https://rumukh.github.io/enterprise-cutaway/#hangar) · [Коллектор](https://rumukh.github.io/enterprise-cutaway/#collector)
 
 Неофициальная 3D-реконструкция корабля из оригинального «Звёздного пути». Ориентир — продольный разрез художника **Matthew Cushman** в [Adam Savage’s Tested](https://www.youtube.com/watch?v=9nTZTJHBCAs). [Страница оригинального постера у Factory Entertainment](https://factoryent.com/products/star-trek-the-original-series-enterprise-cutaway-poster-by-matthew-cushman).
@@ -15,6 +17,7 @@ English is the default. Use **EN / RU** to switch languages without changing the
 - Вращение — мышь или один палец. Масштаб — колесо, щипок, `+` / `−`. Сдвиг — правая кнопка или два пальца.
 - Двойной щелчок по детали центрирует её и увеличивает масштаб. `Home` / `Esc` возвращают общий вид.
 - `1`–`8` или лента отсеков внизу — готовые ракурсы. Ссылку на выбранный отсек можно скопировать из адресной строки.
+- **Экипаж и интерьеры** (на телефоне **Экипаж**) — 20 крупных планов. В числе остановок: [трёхмерные шахматы](https://rumukh.github.io/enterprise-cutaway/?lang=ru#decks/chess), [транспортатор](https://rumukh.github.io/enterprise-cutaway/?lang=ru#decks/transporter) и [ремонт клапана](https://rumukh.github.io/enterprise-cutaway/?lang=ru#engineering/repair). Листай стрелками на экране или клавишами `←` / `→`. Это точки съёмки внутри общей модели, ракурс и масштаб можно менять.
 - «Разрез» снимает часть оболочки, «Корпус» показывает внешний вид, «Каркас» открывает обе гондолы и внутренние конструкции. В режиме корпуса выбор отсека снова включает разрез.
 
 ## Сборка и проверка
@@ -24,6 +27,7 @@ Node.js 22+, npm, Python 3 для локального HTTP-сервера, Chro
 ```sh
 npm ci
 npm run build
+npm run test:tour  # Автономная сборка без сети: мышь, касания, ссылки и все крупные планы
 npm run preview
 # В другом терминале:
 npm test
@@ -31,4 +35,6 @@ npm test
 CHROME=/path/to/chrome node test.mjs http://127.0.0.1:8080/
 ```
 
-`src/ship.js` создаёт геометрию в метрах, объединяя примитивы по слоям. `src/viewer.js` управляет ортографической камерой, светом, подписями и выбором ракурса. Three.js включён в сборку, без внешнего CDN. Страница перерисовывается при взаимодействии, не постоянно. GitHub Pages публикует `main:/docs`: после изменений нужно пересобрать и закоммитить `docs/` вместе с `src/`.
+Сборка создаёт каталог `docs/` для сайта и автономный файл `dist/Enterprise-NCC-1701.html`. Открой его напрямую в браузере с WebGL 2. Встроены Three.js, стили, модели и подписи; сеть не нужна. GitHub Pages публикует `main:/docs`: после изменений нужно пересобрать и закоммитить `docs/` вместе с `src/`. Для проверки меню на сервере запусти `node test-tour.mjs http://127.0.0.1:8080/`.
+
+`src/ship.js` строит корабль в метрах. `src/bridge.js`, `rooms.js`, `science.js`, `habitation.js`, `engineering.js` и `flightdeck.js` обставляют помещения. `src/crew.js` рассчитывает суставы по точкам опоры и положениям кистей. `src/interior.js` группирует повторяющиеся предметы по секциям и подгружает сложную геометрию экипажа при приближении. Приборы и таблички рисуются в `src/displays.js`. `src/viewer.js` и `src/tour.js` управляют камерой и навигацией. Новую точку задавай в локальных координатах через `k.mark(...)`, а название на двух языках добавь в `tour.js`. Страница перерисовывается только при взаимодействии.
