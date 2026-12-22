@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Interior } from "./interior.js";
+import { engineering, passage } from "./engineering.js";
 import { bridge } from "./bridge.js";
 import { saucerRoom, hullRoom } from "./rooms.js";
 
@@ -469,11 +470,7 @@ export function buildShip() {
       x = neckX(y);
     box(x, y, 0, 26.4, 0.24, 7.44, steel);
     box(x, y, 3.72, 26.4, 0.21, 0.2, red);
-    for (let j = -2; j <= 2; j++) {
-      box(x + j * 4.7 - 1.3, y + 1.53, -1, 4.5, 2.98, 0.3, teal);
-      box(x + j * 4.7 - 1.3, y + 1.25, -0.79, 1.5, 2.5, 0.15, silver);
-      box(x + j * 4.7 - 1.3, y + 2.74, -0.71, 1.4, 0.13, 0.22, lamp);
-    }
+    local(x, y + 0.12, 0, 0, () => furnish(passage, i));
     for (let j = -1; j <= 1; j++)
       rod(
         [x + j * 8 - 3.3, y, 3.6],
@@ -567,28 +564,7 @@ export function buildShip() {
       local(i, y + 0.1, 1, 0, () => furnish(hullRoom, j, (i + 39) / 6));
     }
   }
-  // Machinery and a two-level engineering gallery.
-  for (let i = -2; i <= 2; i++) {
-    let x = i * 3.1 - 11;
-    cyl(x, -24.62, -2.3, 1.21, 5.8, teal);
-    for (let k = 0; k < 7; k++)
-      cyl(x, -27.3 + k * 0.86, -2.3, 1.25, 0.21, k % 3 ? brass : glow);
-  }
-  for (let k = 0; k < 2; k++) {
-    rod(
-      [-20, -26.6 + k * 0.68, 1.6],
-      [-2, -26.6 + k * 0.68, 1.6],
-      0.07,
-      silver,
-    );
-  }
-  for (let x = -20; x <= -2; x += 3) box(x, -27, 1.6, 0.1, 1.37, 0.1, brass);
-  person(-14, -27.58, 0.5, "engineer", 0.4, idle[0][1]);
-  person(-16, -27.58, -0.3, "engineer", 2.6, {
-    pose: "kneel",
-    hold: [null, "wrench"],
-    palm: ["down", "side"],
-  });
+  local(-12, -27.58, 0, 0, () => furnish(engineering));
   for (let s of [-1, 1]) {
     tube(-47, 29, ey - 1.6, s * 2.1, 1.47, teal);
     for (let j = -44; j <= 27; j += 3.55)
