@@ -78,13 +78,17 @@ export function createStage(renderer, scene, camera, controls) {
     canDevelop =
       samples > 0 &&
       (!!float || !!gl.getExtension("EXT_color_buffer_half_float"));
-  // Direct3D and Metal name the first corner of a triangle for flat values, OpenGL the last.
-  // Ours are the same at every corner, so spare the driver the conversion.
-  const corner = gl.getExtension("WEBGL_provoking_vertex");
-  corner?.provokingVertexWEBGL(corner.FIRST_VERTEX_CONVENTION_WEBGL);
+  // What lives in the graphics context itself and is lost with it.
+  function furnish() {
+    // Direct3D and Metal name the first corner of a triangle for flat values, OpenGL the last.
+    // Ours are the same at every corner, so spare the driver the conversion.
+    const corner = gl.getExtension("WEBGL_provoking_vertex");
+    corner?.provokingVertexWEBGL(corner.FIRST_VERTEX_CONVENTION_WEBGL);
+    scene.environment = studio(renderer);
+  }
+  furnish();
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
-  scene.environment = studio(renderer);
   scene.environmentIntensity = 0.62;
   shared.uFill.value.setRGB(1.06, 1.14, 1.24);
   shared.uFloor.value.setRGB(0.74, 0.67, 0.62);
@@ -460,6 +464,7 @@ export function createStage(renderer, scene, camera, controls) {
   let brewing = null,
     brewed = -1;
   function brew(still) {
+    if (gl.isContextLost()) return;
     const layer = still || !gears[gear].plain ? FINE : PLAIN,
       tag = still ? 1 : 2,
       list = [];
@@ -488,7 +493,12 @@ export function createStage(renderer, scene, camera, controls) {
     if (brewing) await brewing;
     if (mine !== turn) return;
     look(true);
-    await probe();
+    try {
+      await probe();
+    } catch (error) {
+      // The context went away meanwhile. A new picture starts when it is back.
+      if (mine === turn && !gl.isContextLost()) throw error;
+    }
     if (mine !== turn) return;
     plates();
     view = { ...camera.view };
@@ -512,13 +522,16 @@ export function createStage(renderer, scene, camera, controls) {
     };
     loop = requestAnimationFrame(step);
   }
+  let era = 0;
   /** Calls back with the time the machine really needed for everything drawn so far. */
   function finished(tell) {
     const from = performance.now(),
+      mine = era,
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
     const poll = () => {
-      if (gl.isContextLost()) return;
+      // A fence from a lost context is never passed.
+      if (mine !== era || gl.isContextLost()) return;
       if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED)
         return setTimeout(poll, 3);
       gl.deleteSync(fence);
@@ -558,6 +571,18 @@ export function createStage(renderer, scene, camera, controls) {
     touch() {
       stale = true;
     },
+    pause: rest,
+    /** The browser took the graphics context away and has returned it, empty. */
+    renew() {
+      era++;
+      frame = sum = glow = undefined;
+      ready.clear();
+      brewing = null;
+      brewed = -1;
+      timing = false;
+      stale = true;
+      furnish();
+    },
     /** Something new is about to appear: compile what it needs. */
     prepare() {
       brew(false);
@@ -566,6 +591,7 @@ export function createStage(renderer, scene, camera, controls) {
     /** One moving frame. A still follows unless somebody is on the way into the picture. */
     draw(waiting) {
       rest();
+      if (gl.isContextLost()) return;
       const { lamps = 0, scale, plain } = gears[gear];
       // Start every compiler at once instead of one after another as the frame needs them.
       if (stale || gear !== brewed) brew(false);

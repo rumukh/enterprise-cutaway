@@ -127,6 +127,17 @@ try {
     "true",
   );
   assert(before.equals(await image()), "Camera changed with language");
+  // The browser may take the graphics context away and return it: the same picture comes back.
+  await page.evaluate(async () => {
+    const context = document
+      .querySelector("#scene")
+      .getContext("webgl2")
+      .getExtension("WEBGL_lose_context");
+    context.loseContext();
+    await new Promise((ok) => setTimeout(ok, 100));
+    context.restoreContext();
+  });
+  assert(before.equals(await image()), "Picture gone with its context");
   await page.reload();
   await language("ru");
   assert.equal(await page.locator("#title").textContent(), "Коллектор");
@@ -225,7 +236,7 @@ try {
     await bare.screenshot({ path: process.env.SHOTS + "/ashore.jpg" });
   assert.deepEqual(errors, []);
   console.log(
-    "OK: default EN, RU, saved choice, URL overrides, camera preserved, 3 modes, 8 stops, 5 viewports, versioned assets, compact toolbar, missing crew files",
+    "OK: default EN, RU, saved choice, URL overrides, camera preserved, 3 modes, 8 stops, 5 viewports, versioned assets, compact toolbar, lost graphics context, missing crew files",
   );
 } finally {
   await browser.close();

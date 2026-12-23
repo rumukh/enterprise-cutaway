@@ -433,6 +433,13 @@ function start() {
   }
   controls.addEventListener("change", render);
   window.addEventListener("resize", resize);
+  // A driver restarts, a laptop sleeps, a phone runs short of memory: the browser takes the
+  // graphics context away and returns it later. Nobody should have to nudge the camera then.
+  canvas.addEventListener("webglcontextlost", stage.pause);
+  canvas.addEventListener("webglcontextrestored", () => {
+    stage.renew();
+    render();
+  });
   function zoom(k) {
     camera.zoom = T.MathUtils.clamp(
       camera.zoom * k,

@@ -16,9 +16,19 @@ async function download(url) {
   return new Uint8Array(await reply.arrayBuffer());
 }
 async function picture(url) {
-  const image = new Image();
+  const image = new Image(),
+    loaded = new Promise((ok, fail) => {
+      image.onload = ok;
+      image.onerror = () => fail(Error("Cannot load " + url.slice(0, 80)));
+    });
   image.src = url;
-  await image.decode();
+  await loaded;
+  // Decoding ahead spares the first frame a pause. It happens in the graphics process, which may
+  // be restarted at any moment and forget about it: do not insist.
+  await Promise.race([
+    image.decode().catch(() => {}),
+    new Promise((ok) => setTimeout(ok, 1500)),
+  ]);
   const map = new T.Texture(image);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 8;
