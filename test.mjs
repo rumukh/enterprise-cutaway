@@ -21,6 +21,16 @@ try {
   });
   // Treat unversioned assets as stale: an upgrade must not request them.
   const stale = [];
+  // Remember every canvas something is painted on: see the crash below.
+  await page.addInitScript(() => {
+    globalThis.painted = [];
+    const create = document.createElement;
+    document.createElement = function (...args) {
+      const node = create.apply(this, args);
+      if (args[0] === "canvas") globalThis.painted.push(node);
+      return node;
+    };
+  });
   await page.route(/\/(scene\.js|style\.css|crew[\w-]*\.\w+)$/, (route) => {
     stale.push(route.request().url());
     return route.abort();
@@ -232,6 +242,16 @@ try {
   const devtools = await browser.newBrowserCDPSession();
   await devtools.send("Browser.crashGpuProcess");
   await lost;
+  // Chrome blanks painted canvases together with the process, but not in every graphics mode.
+  await page.evaluate(() => {
+    for (const canvas of [
+      ...globalThis.painted,
+      document.querySelector("#sky"),
+    ]) {
+      canvas.width = canvas.width;
+      canvas.dispatchEvent(new Event("contextrestored"));
+    }
+  });
   assert(bridge.equals(await image()), "Bridge differs after a crash");
   await page.click("#home");
   assert(ship.equals(await image()), "Ship differs after a crash");

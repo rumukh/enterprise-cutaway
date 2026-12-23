@@ -1,5 +1,5 @@
 import * as T from "three";
-import { easel, equip } from "./surfaces.js";
+import { easel, equip, painting } from "./surfaces.js";
 
 // All the instrumentation, placards and small legends share one shipboard print sheet.
 // Canvas pixels are generated here: no image files, font downloads or film frames.
@@ -605,12 +605,9 @@ function makeSheet() {
       }),
     ),
   );
-  const tex = new T.CanvasTexture(c.canvas);
-  tex.colorSpace = T.SRGBColorSpace;
-  tex.anisotropy = 8;
   // One material prints paint and light: `glow` says how much of a tile is a lit screen.
   const mat = equip(
-    new T.MeshStandardMaterial({ map: tex }),
+    new T.MeshStandardMaterial({ map: painting(c) }),
     { LAMPS: "" },
     {
       vertexHead: "attribute float glow; varying float vGlow;\n",

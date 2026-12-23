@@ -2,7 +2,7 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Interior } from "./interior.js";
 import { Kit, assemble, district } from "./kit.js";
-import { CASTS, double, easel, equip, finishes } from "./surfaces.js";
+import { CASTS, double, easel, equip, finishes, painting } from "./surfaces.js";
 import { engineering, passage } from "./engineering.js";
 import { flightDeck } from "./flightdeck.js";
 import { bridge } from "./bridge.js";
@@ -221,14 +221,11 @@ export function buildShip() {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(text, 512, 85, 1000);
-    const tex = new T.CanvasTexture(g.canvas);
-    tex.colorSpace = T.SRGBColorSpace;
-    tex.anisotropy = 16;
     const m = new T.Mesh(
       new T.PlaneGeometry(w, h),
       equip(
         new T.MeshStandardMaterial({
-          map: tex,
+          map: painting(g, 16),
           transparent: true,
           depthWrite: false,
           roughness: 0.7,

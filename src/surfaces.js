@@ -172,20 +172,25 @@ function grain() {
   return map;
 }
 
-/**
- * A canvas to paint on, as a 2D context. It stays in ordinary memory: canvases in the graphics
- * process come back blank after that process has crashed.
- */
-export function easel(
-  width,
-  height,
-  canvas = document.createElement("canvas"),
-) {
+/** A 2D context to paint the picture of a texture with. */
+export function easel(width, height) {
+  const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   return canvas.getContext("2d", { willReadFrequently: true });
 }
-// Every material shares these. The stage moves the lights; nothing here is per object.
+/**
+ * The finished painting as a texture. The page keeps the pixels itself: browsers blank all canvases
+ * when their graphics process restarts, and the texture has to be uploaded again just then.
+ */
+export function painting(g, anisotropy = 8) {
+  const { width, height } = g.canvas,
+    map = new T.Texture(g.getImageData(0, 0, width, height));
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = anisotropy;
+  map.needsUpdate = true;
+  return map;
+} // Every material shares these. The stage moves the lights; nothing here is per object.
 export const shared = {
   uGrain: { value: null },
   uLamps: { value: null },

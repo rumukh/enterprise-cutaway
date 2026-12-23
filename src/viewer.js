@@ -4,7 +4,6 @@ import { buildShip } from "./ship.js";
 import { createStage } from "./stage.js";
 import { createTour } from "./tour.js";
 import { enlist } from "./assets.js";
-import { easel } from "./surfaces.js";
 const $ = (id) => document.getElementById(id),
   V = (...a) => new T.Vector3(...a);
 const stops = [
@@ -192,7 +191,10 @@ for (const choice of choices)
   };
 translate();
 function sky(w, h) {
-  const g = easel(w, h, $("sky"));
+  const cv = $("sky"),
+    g = cv.getContext("2d");
+  cv.width = w;
+  cv.height = h;
   const grd = g.createRadialGradient(
     w * 0.47,
     h * 0.45,
@@ -438,6 +440,7 @@ function start() {
     stage.renew();
     render();
   });
+  $("sky").addEventListener("contextrestored", () => sky(w, h));
   function zoom(k) {
     camera.zoom = T.MathUtils.clamp(
       camera.zoom * k,

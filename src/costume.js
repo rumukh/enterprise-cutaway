@@ -1,5 +1,5 @@
 import * as T from "three";
-import { easel, equip } from "./surfaces.js";
+import { easel, equip, painting } from "./surfaces.js";
 
 // Four materials dress the whole crew. Everything personal travels in instanced attributes,
 // so a figure is a handful of single-instance draws in its own space.
@@ -77,10 +77,7 @@ function embroidery() {
     }
     g.restore();
   });
-  const map = new T.CanvasTexture(g.canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 8;
-  return map;
+  return painting(g);
 }
 
 const clothVertex = {
