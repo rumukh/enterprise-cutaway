@@ -172,6 +172,19 @@ function grain() {
   return map;
 }
 
+/**
+ * A canvas to paint on, as a 2D context. It stays in ordinary memory: canvases in the graphics
+ * process come back blank after that process has crashed.
+ */
+export function easel(
+  width,
+  height,
+  canvas = document.createElement("canvas"),
+) {
+  canvas.width = width;
+  canvas.height = height;
+  return canvas.getContext("2d", { willReadFrequently: true });
+}
 // Every material shares these. The stage moves the lights; nothing here is per object.
 export const shared = {
   uGrain: { value: null },

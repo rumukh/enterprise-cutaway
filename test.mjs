@@ -127,17 +127,6 @@ try {
     "true",
   );
   assert(before.equals(await image()), "Camera changed with language");
-  // The browser may take the graphics context away and return it: the same picture comes back.
-  await page.evaluate(async () => {
-    const context = document
-      .querySelector("#scene")
-      .getContext("webgl2")
-      .getExtension("WEBGL_lose_context");
-    context.loseContext();
-    await new Promise((ok) => setTimeout(ok, 100));
-    context.restoreContext();
-  });
-  assert(before.equals(await image()), "Picture gone with its context");
   await page.reload();
   await language("ru");
   assert.equal(await page.locator("#title").textContent(), "Коллектор");
@@ -220,6 +209,32 @@ try {
   );
   await page.setViewportSize({ width: 844, height: 390 });
   await snap("landscape");
+  assert.deepEqual(errors, []);
+
+  // The graphics process may crash or be restarted. The same pictures come back by themselves, with
+  // all that is painted on canvases: instruments, insignia, the ship's name and the stars.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.click("#home");
+  const ship = await image();
+  await page.evaluate(() => (location.hash = "bridge/watch"));
+  await page.waitForSelector('[data-shot=watch][aria-pressed="true"]', {
+    state: "attached",
+  });
+  const bridge = await image();
+  const lost = page.evaluate(
+    () =>
+      new Promise((ok) =>
+        document
+          .querySelector("#scene")
+          .addEventListener("webglcontextlost", () => ok(), { once: true }),
+      ),
+  );
+  const devtools = await browser.newBrowserCDPSession();
+  await devtools.send("Browser.crashGpuProcess");
+  await lost;
+  assert(bridge.equals(await image()), "Bridge differs after a crash");
+  await page.click("#home");
+  assert(ship.equals(await image()), "Ship differs after a crash");
   assert.deepEqual(errors, []);
 
   // Without the crew's files the ship still opens, with plain figures on duty.

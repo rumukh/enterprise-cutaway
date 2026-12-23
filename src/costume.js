@@ -1,5 +1,5 @@
 import * as T from "three";
-import { equip } from "./surfaces.js";
+import { easel, equip } from "./surfaces.js";
 
 // Four materials dress the whole crew. Everything personal travels in instanced attributes,
 // so a figure is a handful of single-instance draws in its own space.
@@ -9,10 +9,7 @@ export const crestOf = (dept) => Math.max(0, crests.indexOf(dept));
 // Embroidered insignia: one cell per department, drawn once.
 function embroidery() {
   const S = 256,
-    c = document.createElement("canvas");
-  c.width = S * crests.length;
-  c.height = S;
-  const g = c.getContext("2d");
+    g = easel(S * crests.length, S);
   const arrow = (grow) => {
     const p = (x, y) => [
       S / 2 + x * S * 0.86 * grow,
@@ -80,7 +77,7 @@ function embroidery() {
     }
     g.restore();
   });
-  const map = new T.CanvasTexture(c);
+  const map = new T.CanvasTexture(g.canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 8;
   return map;

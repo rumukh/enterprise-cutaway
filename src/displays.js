@@ -1,5 +1,5 @@
 import * as T from "three";
-import { equip } from "./surfaces.js";
+import { easel, equip } from "./surfaces.js";
 
 // All the instrumentation, placards and small legends share one shipboard print sheet.
 // Canvas pixels are generated here: no image files, font downloads or film frames.
@@ -17,9 +17,7 @@ const ice = "#87e8ea",
   dim = "#365966";
 let sheet;
 function makeSheet() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const c = canvas.getContext("2d"),
+  const c = easel(size, size),
     index = new Map();
   const rect = (x, y, w, h, color) => {
     c.fillStyle = color;
@@ -607,7 +605,7 @@ function makeSheet() {
       }),
     ),
   );
-  const tex = new T.CanvasTexture(canvas);
+  const tex = new T.CanvasTexture(c.canvas);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 8;
   // One material prints paint and light: `glow` says how much of a tile is a lit screen.
