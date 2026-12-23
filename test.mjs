@@ -27,7 +27,9 @@ try {
   });
   const base = process.argv[2] || "http://127.0.0.1:8080/";
   // One sample per still is enough to compare pictures and keeps software rendering quick.
-  await page.goto(base + "?samples=1", { waitUntil: "networkidle" });
+  // Do not wait for "networkidle": the crew's files load after the page first falls silent, and
+  // Playwright may then withdraw that signal for good.
+  await page.goto(base + "?samples=1");
   // A picture counts once everybody is dressed and its still has developed.
   const settle = () =>
     page.waitForSelector("html[data-crew=aboard][data-still=ready]", {
@@ -76,8 +78,10 @@ try {
   assert(await page.locator("#loading").isHidden());
   const image = async () => {
     await settle();
+    // Stay below the header's shading, 180 px tall: Chrome rounds its faint end differently from
+    // one capture to the next.
     return page.screenshot({
-      clip: { x: 420, y: 170, width: 680, height: 470 },
+      clip: { x: 420, y: 190, width: 680, height: 450 },
     });
   };
   const initial = await image();
@@ -123,19 +127,15 @@ try {
     "true",
   );
   assert(before.equals(await image()), "Camera changed with language");
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload();
   await language("ru");
   assert.equal(await page.locator("#title").textContent(), "Коллектор");
-  await page.goto(base + "?samples=1&lang=en#bridge", {
-    waitUntil: "networkidle",
-  });
+  await page.goto(base + "?samples=1&lang=en#bridge");
   await language("en");
   assert.equal(await page.locator("#title").textContent(), "Bridge");
   await choose("ru");
   assert(page.url().endsWith("&lang=ru#bridge"));
-  await page.goto(base + "?samples=1&lang=ru#hangar", {
-    waitUntil: "networkidle",
-  });
+  await page.goto(base + "?samples=1&lang=ru#hangar");
   await language("ru");
   assert.equal(await page.locator("#title").textContent(), "Ангар");
   await choose("en");
