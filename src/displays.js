@@ -1,4 +1,5 @@
 import * as T from "three";
+import { equip } from "./surfaces.js";
 
 // All the instrumentation, placards and small legends share one shipboard print sheet.
 // Canvas pixels are generated here: no image files, font downloads or film frames.
@@ -583,7 +584,7 @@ function makeSheet() {
     tile("plate" + i, () =>
       labels.forEach((s, j) => {
         const y = 64 * j;
-        rect(0, y, W, 64, i === 7 ? "#d8dbce" : "#101b24");
+        rect(0, y, W, 64, i === 7 ? "#d3cec0" : "#101b24");
         if (i !== 7) {
           rect(18, y + 14, 7, 36, i % 2 ? red : gold);
           rect(487, y + 14, 7, 36, i % 2 ? red : gold);
@@ -608,65 +609,83 @@ function makeSheet() {
   );
   const tex = new T.CanvasTexture(canvas);
   tex.colorSpace = T.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return { index, mat: new T.MeshBasicMaterial({ map: tex }) };
-}
-let contact;
-function shadowMaterial() {
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = 128;
-  const c = cv.getContext("2d"),
-    g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-  for (const [k, a] of [
-    [0, 0.66],
-    [0.28, 0.47],
-    [0.65, 0.15],
-    [1, 0],
-  ])
-    g.addColorStop(k, `rgba(5,10,19,${a})`);
-  c.fillStyle = g;
-  c.fillRect(0, 0, 128, 128);
-  const map = new T.CanvasTexture(cv);
-  map.colorSpace = T.SRGBColorSpace;
-  return new T.MeshBasicMaterial({
-    map,
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-  });
-}
-// Two merged draws for every label and every soft contact shadow on the ship.
-export function prints(items, shadow = false) {
-  if (!sheet) sheet = makeSheet();
-  const xyz = [],
-    uv = [],
-    ix = [],
-    p = new T.Vector3();
-  for (const [id, m] of items) {
-    const rect = shadow ? [0, 0, 1, 1] : sheet.index.get(id);
-    if (!rect) throw Error("Unknown instrument: " + id);
-    const [u, v, r, t] = rect,
-      start = xyz.length / 3;
-    for (const [x, y] of [
-      [-0.5, -0.5],
-      [0.5, -0.5],
-      [0.5, 0.5],
-      [-0.5, 0.5],
-    ])
-      xyz.push(...p.set(x, y, 0).applyMatrix4(m).toArray());
-    uv.push(u, v, r, v, r, t, u, t);
-    ix.push(start, start + 1, start + 2, start, start + 2, start + 3);
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
-  g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-  g.setIndex(ix);
-  const mesh = new T.Mesh(
-    g,
-    shadow ? (contact ??= shadowMaterial()) : sheet.mat,
+  tex.anisotropy = 8;
+  // One material prints paint and light: `glow` says how much of a tile is a lit screen.
+  const mat = equip(
+    new T.MeshStandardMaterial({ map: tex }),
+    { LAMPS: "" },
+    {
+      vertexHead: "attribute float glow; varying float vGlow;\n",
+      vertex: "vGlow = glow;\n",
+      fragmentHead: "varying float vGlow;\n",
+      fragment: /* glsl */ `
+        totalEmissiveRadiance += diffuseColor.rgb * vGlow;
+        diffuseColor.rgb *= 1.0 - 0.9 * min(vGlow, 1.0);
+        roughnessFactor = vGlow > 0.0 ? 0.14 : 0.62;
+      `,
+    },
   );
-  if (shadow) mesh.raycast = () => {};
-  return mesh;
+  return { index, mat };
+}
+const luminous = {
+  piano: 1.2,
+  patch: 0.75,
+  coils: 0.8,
+  ...Object.fromEntries(
+    ["saturn", "course", "target", "ship", "signal", "reactor", "scan"]
+      .concat(["bio", "ecg", "lock", "bay", "sky"])
+      .map((name) => [name, 1.1]),
+  ),
+};
+// One merged draw for every screen, label and floor marking on the ship.
+export function prints(items) {
+  sheet ??= makeSheet();
+  const n = items.length * 4,
+    xyz = new Float32Array(n * 3),
+    normal = new Float32Array(n * 3),
+    uv = new Float32Array(n * 2),
+    glow = new Float32Array(n),
+    a = new Float32Array(n * 4),
+    b = new Float32Array(n * 4),
+    ix = [],
+    p = new T.Vector3(),
+    face = new T.Vector3();
+  items.forEach(({ name, m, lamps }, k) => {
+    const tile = sheet.index.get(name);
+    if (!tile) throw Error("Unknown instrument: " + name);
+    const [u, v, r, t] = tile;
+    face.setFromMatrixColumn(m, 2).normalize();
+    [
+      [-0.5, -0.5, u, v],
+      [0.5, -0.5, r, v],
+      [0.5, 0.5, r, t],
+      [-0.5, 0.5, u, t],
+    ].forEach(([x, y, s, q], j) => {
+      const i = k * 4 + j;
+      p.set(x, y, 0)
+        .applyMatrix4(m)
+        .toArray(xyz, i * 3);
+      face.toArray(normal, i * 3);
+      uv.set([s, q], i * 2);
+      glow[i] = luminous[name] ?? 0;
+      for (let c = 0; c < 4; c++) {
+        a[i * 4 + c] = lamps?.[c] ?? -1;
+        b[i * 4 + c] = lamps?.[c + 4] ?? -1;
+      }
+    });
+    const o = k * 4;
+    ix.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  });
+  const g = new T.BufferGeometry();
+  for (const [name, data, size] of [
+    ["position", xyz, 3],
+    ["normal", normal, 3],
+    ["uv", uv, 2],
+    ["glow", glow, 1],
+    ["lampA", a, 4],
+    ["lampB", b, 4],
+  ])
+    g.setAttribute(name, new T.BufferAttribute(data, size));
+  g.setIndex(ix);
+  return new T.Mesh(g, sheet.mat);
 }

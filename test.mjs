@@ -21,22 +21,29 @@ try {
   });
   // Treat unversioned assets as stale: an upgrade must not request them.
   const stale = [];
-  await page.route(/\/(scene\.js|style\.css)$/, (route) => {
+  await page.route(/\/(scene\.js|style\.css|crew[\w-]*\.\w+)$/, (route) => {
     stale.push(route.request().url());
     return route.abort();
   });
-  await page.goto(process.argv[2] || "http://127.0.0.1:8080/", {
-    waitUntil: "networkidle",
-  });
+  const base = process.argv[2] || "http://127.0.0.1:8080/";
+  // One sample per still is enough to compare pictures and keeps software rendering quick.
+  await page.goto(base + "?samples=1", { waitUntil: "networkidle" });
+  // A picture counts once everybody is dressed and its still has developed.
+  const settle = () =>
+    page.waitForSelector("html[data-crew=aboard][data-still=ready]", {
+      state: "attached",
+      timeout: 90000,
+    });
   const snap = async (name) => {
-    if (process.env.SHOTS)
-      await page.screenshot({
-        path: process.env.SHOTS + "/" + name + ".jpg",
-        quality: 90,
-      });
+    if (!process.env.SHOTS) return;
+    await settle();
+    await page.screenshot({
+      path: process.env.SHOTS + "/" + name + ".jpg",
+      quality: 90,
+    });
   };
+  await settle();
   assert.deepEqual(stale, []);
-  const base = page.url();
   const language = async (lang) => {
     assert.equal(await page.locator("html").getAttribute("lang"), lang);
     assert.equal(
@@ -67,8 +74,12 @@ try {
   await language("en");
   await snap("main");
   assert(await page.locator("#loading").isHidden());
-  const image = () =>
-    page.screenshot({ clip: { x: 420, y: 170, width: 680, height: 470 } });
+  const image = async () => {
+    await settle();
+    return page.screenshot({
+      clip: { x: 420, y: 170, width: 680, height: 470 },
+    });
+  };
   const initial = await image();
   await page.mouse.move(620, 410);
   await page.mouse.down();
@@ -115,12 +126,16 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await language("ru");
   assert.equal(await page.locator("#title").textContent(), "Коллектор");
-  await page.goto(base + "?lang=en#bridge", { waitUntil: "networkidle" });
+  await page.goto(base + "?samples=1&lang=en#bridge", {
+    waitUntil: "networkidle",
+  });
   await language("en");
   assert.equal(await page.locator("#title").textContent(), "Bridge");
   await choose("ru");
-  assert(page.url().endsWith("?lang=ru#bridge"));
-  await page.goto(base + "?lang=ru#hangar", { waitUntil: "networkidle" });
+  assert(page.url().endsWith("&lang=ru#bridge"));
+  await page.goto(base + "?samples=1&lang=ru#hangar", {
+    waitUntil: "networkidle",
+  });
   await language("ru");
   assert.equal(await page.locator("#title").textContent(), "Ангар");
   await choose("en");
@@ -195,8 +210,22 @@ try {
   await page.setViewportSize({ width: 844, height: 390 });
   await snap("landscape");
   assert.deepEqual(errors, []);
+
+  // Without the crew's files the ship still opens, with plain figures on duty.
+  const bare = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  bare.on("pageerror", (e) => errors.push(e.message));
+  await bare.route(/\/crew[\w-]*\.\w+/, (route) => route.abort());
+  await bare.goto(base + "?samples=1#bridge/watch");
+  await bare.waitForSelector("html[data-crew=ashore][data-still=ready]", {
+    state: "attached",
+    timeout: 90000,
+  });
+  assert.equal(await bare.locator("#title").textContent(), "Command chair");
+  if (process.env.SHOTS)
+    await bare.screenshot({ path: process.env.SHOTS + "/ashore.jpg" });
+  assert.deepEqual(errors, []);
   console.log(
-    "OK: default EN, RU, saved choice, URL overrides, camera preserved, 3 modes, 8 stops, 5 viewports, versioned assets, compact toolbar",
+    "OK: default EN, RU, saved choice, URL overrides, camera preserved, 3 modes, 8 stops, 5 viewports, versioned assets, compact toolbar, missing crew files",
   );
 } finally {
   await browser.close();

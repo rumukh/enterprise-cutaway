@@ -1,7 +1,9 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildShip } from "./ship.js";
+import { createStage } from "./stage.js";
 import { createTour } from "./tour.js";
+import { enlist } from "./assets.js";
 const $ = (id) => document.getElementById(id),
   V = (...a) => new T.Vector3(...a);
 const stops = [
@@ -234,15 +236,7 @@ function start() {
   controls.rotateSpeed = 0.66;
   const model = buildShip();
   scene.add(model.ship);
-  scene.add(new T.HemisphereLight(0xe2efff, 0x8baacd, 1.56));
-  function sun(x, y, z, color, power) {
-    const l = new T.DirectionalLight(color, power);
-    l.position.set(x, y, z);
-    scene.add(l);
-  }
-  sun(-4, 8, 5, 0xfff0de, 2.02);
-  sun(4, 2, -4, 0x9fdfff, 1.68);
-  sun(3, -4, 3, 0xffd8c0, 0.52);
+  const stage = createStage(renderer, scene, camera, controls);
   let mode = "cut",
     selected = -1,
     profile = false,
@@ -305,8 +299,9 @@ function start() {
   function render() {
     if (!ready) return;
     document.body.classList.toggle("detail", camera.zoom > 1.22);
-    model.detail((w * camera.zoom) / span, camera);
-    renderer.render(scene, camera);
+    if (model.detail((w * camera.zoom) / span, camera)) stage.touch();
+    stage.draw(model.crew.waiting);
+    muster();
     $("pins").hidden = !showPins || selected !== -1 || camera.zoom > 1.45;
     if (!$("pins").hidden) {
       const taken = [
@@ -342,6 +337,25 @@ function start() {
       }
     }
   }
+  // People are dressed between frames, those in the middle of the view first.
+  let mustering = 0,
+    news = false,
+    shown = 0;
+  function muster() {
+    cancelAnimationFrame(mustering);
+    if (!model.crew.waiting) return;
+    mustering = requestAnimationFrame(() => {
+      news = model.crew.work(16) || news;
+      const { waiting } = model.crew;
+      if (!waiting || (news && performance.now() - shown > 160)) {
+        if (news) stage.touch();
+        stage.draw(waiting);
+        news = false;
+        shown = performance.now();
+      }
+      muster();
+    });
+  }
   function pose(center, dir, width, screenY = h < 570 ? 15 : 26) {
     const aim = V(...center),
       offset = V(...dir)
@@ -371,6 +385,7 @@ function start() {
   function switchMode(m) {
     mode = m;
     model.show(m);
+    stage.touch();
     for (const b of document.querySelectorAll("[data-mode]"))
       mark(b, b.dataset.mode === m);
     if (m === "hull" && selected !== -1) overview();
@@ -401,7 +416,6 @@ function start() {
     w = innerWidth;
     h = innerHeight;
     sky(w, h);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false);
     const safe = h < 570 ? 120 : 245;
     span = Math.max(w < 760 ? 330 : 346, (118 * w) / Math.max(h - safe, 140));
@@ -449,6 +463,7 @@ function start() {
     .forEach((b) => (b.onclick = () => switchMode(b.dataset.mode)));
   canvas.addEventListener("dblclick", (e) => {
     const ray = new T.Raycaster();
+    ray.layers.enableAll();
     ray.setFromCamera(
       { x: (e.clientX * 2) / w - 1, y: 1 - (e.clientY * 2) / h },
       camera,
@@ -490,6 +505,25 @@ function start() {
   window.addEventListener("hashchange", followSectionLink);
   followSectionLink();
   $("loading").hidden = true;
+  const report = (state) => (document.documentElement.dataset.crew = state);
+  enlist()
+    .then((wardrobe) => {
+      stage.fringe = wardrobe.fringe;
+      model.crew.recruit(wardrobe);
+      stage.prepare();
+      report("aboard");
+      render();
+      const later =
+        globalThis.requestIdleCallback ?? ((fn) => setTimeout(fn, 60));
+      later(function prepare() {
+        if (model.crew.idle()) later(prepare);
+      });
+    })
+    // Without the files the plain figures stay on duty.
+    .catch((error) => {
+      report("ashore");
+      console.warn("Crew stayed ashore:", error);
+    });
 }
 try {
   start();

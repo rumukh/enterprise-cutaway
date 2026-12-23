@@ -1,6 +1,8 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Interior } from "./interior.js";
+import { Kit, assemble, district } from "./kit.js";
+import { CASTS, double, equip, finishes } from "./surfaces.js";
 import { engineering, passage } from "./engineering.js";
 import { flightDeck } from "./flightdeck.js";
 import { bridge } from "./bridge.js";
@@ -18,8 +20,8 @@ const white = 0xf0f0db,
   steel = 0x546b7b,
   dark = 0x233440,
   black = 0x101923,
-  red = 0xcf302a,
-  wine = 0x922829,
+  red = 0xa92a22,
+  wine = 0x7d2324,
   orange = 0xff9235,
   brass = 0xde9b49,
   copper = 0xb56231,
@@ -27,35 +29,44 @@ const white = 0xf0f0db,
   teal = 0x268a87,
   glow = 0x77efff,
   lamp = 0xfff1bd,
-  fire = 0xff5434,
+  fire = 0xff3a14,
   mint = 0x57ffab;
-const lit = new Set([glow, lamp, fire, mint]);
-const cube = new T.BoxGeometry(),
-  pipe = new T.CylinderGeometry(1, 1, 1, 16),
-  ball = new T.SphereGeometry(1, 24, 16),
-  up = V(0, 1, 0);
-const enamel = new T.MeshPhongMaterial({
-  shininess: 24,
-  specular: 0x18191d,
+// Lights and their strength. Saturated colours burn out to white long before pale ones do.
+const lit = new Map([
+  [glow, 0.62],
+  [lamp, 0.95],
+  [fire, 0.9],
+  [mint, 0.45],
+]);
+const groove = 0x586b77;
+const up = V(0, 1, 0);
+const paint = equip(
+  new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }),
+  { FINISH: finishes.paint, HULL: "" },
+);
+const light = new T.MeshBasicMaterial({
+  vertexColors: true,
   side: T.DoubleSide,
+  color: new T.Color(1.15, 1.15, 1.15),
 });
-const lamps = new T.MeshBasicMaterial({ side: T.DoubleSide });
-const paint = enamel.clone();
-paint.vertexColors = true;
-const light = lamps.clone();
-light.vertexColors = true;
-
 export function buildShip() {
   const ship = new T.Group(),
     groups = {},
-    batches = new Map(),
+    frames = new Map(),
     surfaces = new Map(),
     sets = new Interior();
   let layer,
+    // Decks let the stage light through, or every room would sit in the shade of the next.
+    casts = true,
     frame = new T.Matrix4();
+  function open(fn) {
+    casts = false;
+    fn();
+    casts = true;
+  }
   function furnish(fn, ...args) {
     sets.frame = frame;
-    fn(sets, ...args);
+    sets.room(() => fn(sets, ...args));
   }
   function use(key) {
     if (!groups[key]) {
@@ -72,20 +83,24 @@ export function buildShip() {
     fn();
     frame = before;
   }
-  function part(g, c, p, s, q = new T.Quaternion()) {
-    const key = [layer.id, g.id, lit.has(c)].join("/");
-    if (!batches.has(key))
-      batches.set(key, { g, parent: layer, lit: lit.has(c), list: [] });
-    batches
-      .get(key)
-      .list.push([
-        new T.Matrix4().compose(p, q, s).premultiply(frame),
-        new T.Color(c),
-      ]);
+  function part(shape, c, p, s, q = new T.Quaternion()) {
+    if (!frames.has(layer)) frames.set(layer, new Kit());
+    const kit = frames.get(layer);
+    kit.frame = frame;
+    kit.casts = casts;
+    kit.put(
+      shape,
+      c,
+      ...p.toArray(),
+      ...s.toArray(),
+      q,
+      lit.has(c) ? "lit" : "matte",
+      lit.get(c) ?? 0,
+    );
   }
   function box(x, y, z, a, b, d, c, tilt = 0) {
     part(
-      cube,
+      "box",
       c,
       V(x, y, z),
       V(a, b, d),
@@ -93,14 +108,14 @@ export function buildShip() {
     );
   }
   function orb(x, y, z, a, b, d, c) {
-    part(ball, c, V(x, y, z), V(a, b, d));
+    part("ball", c, V(x, y, z), V(a, b, d));
   }
   function rod(a, b, r, c, rect = 0) {
     const u = V(...a),
       v = V(...b),
       d = v.clone().sub(u);
     part(
-      rect ? cube : pipe,
+      rect ? "box" : "rod",
       c,
       u.lerp(v, 0.5),
       V(r, d.length(), rect || r),
@@ -119,11 +134,12 @@ export function buildShip() {
       colors = new Float32Array(g.attributes.position.count * 3);
     for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
     g.setAttribute("color", new T.BufferAttribute(colors, 3));
-    const k = layer.id + "-" + lit.has(c);
+    const k = [layer.id, lit.has(c), casts].join();
     if (!surfaces.has(k))
       surfaces.set(k, {
         parent: layer,
         mat: lit.has(c) ? light : paint,
+        casts,
         list: [],
       });
     surfaces.get(k).list.push(g);
@@ -138,7 +154,14 @@ export function buildShip() {
     c,
     start = 0,
     end = tau,
-    n = Math.max(6, Math.ceil((end - start) * 16)),
+    // Rings large enough to be looked at along the edge get more facets.
+    n = Math.max(
+      6,
+      Math.ceil(
+        (end - start) *
+          Math.min(16, 6 + 0.6 * Math.max(...profile.map(([, r]) => r))),
+      ),
+    ),
   ) {
     let points = [],
       ix = [];
@@ -203,14 +226,22 @@ export function buildShip() {
     g.fillText(text, 512, 85, 1000);
     const tex = new T.CanvasTexture(cv);
     tex.colorSpace = T.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 16;
     const m = new T.Mesh(
       new T.PlaneGeometry(w, h),
-      new T.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-      }),
+      equip(
+        new T.MeshStandardMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false,
+          roughness: 0.7,
+        }),
+        { HULL: "" },
+        // Light is averaged, not ink: without this, thin dark strokes on white would fade.
+        {
+          fragment: "diffuseColor.a = 1.0 - pow(1.0 - diffuseColor.a, 2.6);\n",
+        },
+      ),
     );
     m.rotation.order = "YXZ";
     m.rotation.y = angle;
@@ -276,8 +307,8 @@ export function buildShip() {
             i % 7 === 1 ? dark : i % 5 ? lamp : glow,
           );
         if (i % 6 === 0) {
-          rod([42, 19.52, 0], [62.7, 17.68, 0], 0.047, seam);
-          rod([31, 21.23, 0], [42, 19.53, 0], 0.047, seam);
+          rod([42, 19.52, 0], [62.7, 17.68, 0], 0.075, groove);
+          rod([31, 21.23, 0], [42, 19.53, 0], 0.075, groove);
           box(63.67, 14.76, 0, 0.07, 3.8, 0.1, seam);
         }
         if (i % 12 === 3) box(58, 18.12, 0, 2.08, 0.12, 0.66, brass, -0.085);
@@ -341,26 +372,30 @@ export function buildShip() {
     [29.35, 7.05],
   ];
   decks.forEach(([y, r], i) => {
-    turn(
-      "y",
-      sx,
-      y,
-      0,
-      [
-        [-0.24, 0],
-        [-0.24, r],
-        [0, r],
-        [0, 0],
-      ],
-      i % 2 ? steel : seam,
-      hi,
-      tau + lo,
+    open(() =>
+      turn(
+        "y",
+        sx,
+        y,
+        0,
+        [
+          [-0.24, 0],
+          [-0.24, r],
+          [0, r],
+          [0, 0],
+        ],
+        i % 2 ? steel : seam,
+        hi,
+        tau + lo,
+      ),
     );
     const reach = Math.min(r, decks[i + 1]?.[1] || 0);
     for (const a of [lo, hi])
       local(sx, 0, 0, a, () => {
-        box(r / 2, y - 0.14, 0, r, 0.3, 0.33, red);
-        box(r / 2, y + 0.04, 0, r, 0.06, 0.29, white);
+        open(() => {
+          box(r / 2, y - 0.14, 0, r, 0.3, 0.33, red);
+          box(r / 2, y + 0.04, 0, r, 0.06, 0.29, white);
+        });
         let count = Math.floor((reach - 3) / 5.65);
         if (i < 8 && count > 0)
           for (let j = 0; j < count; j++) {
@@ -443,8 +478,10 @@ export function buildShip() {
   for (let i = 0; i < 8; i++) {
     const y = -16.2 + i * 3.25,
       x = neckX(y);
-    box(x, y, 0, 26.4, 0.24, 7.44, steel);
-    box(x, y, 3.72, 26.4, 0.21, 0.2, red);
+    open(() => {
+      box(x, y, 0, 26.4, 0.24, 7.44, steel);
+      box(x, y, 3.72, 26.4, 0.21, 0.2, red);
+    });
     local(x, y + 0.12, 0, 0, () => furnish(passage, i));
     for (let j = -1; j <= 1; j++)
       rod(
@@ -514,24 +551,26 @@ export function buildShip() {
   for (let j = -4; j <= 4; j++) {
     const y = ey + j * 3.3,
       x = j >= 0 ? 24 : j === -4 ? 14 : 56;
-    if (j === -1) {
-      box(-6, y, -4, 72, 0.24, 10, steel);
-      box(49, y, -4, 14, 0.24, 10, steel);
-    } else if (j === 2) {
-      box(-31, y, -4, 22, 0.24, 10, steel);
-      box(11, y, -4, 26, 0.24, 10, steel);
-    } else {
-      box(
-        (x - 42) / 2,
-        y,
-        -4,
-        x + 42,
-        0.24,
-        j === -4 || j === 4 ? 7 : 10,
-        steel,
-      );
-      box((x - 42) / 2, y, 1.07, x + 42, 0.28, 0.32, red);
-    }
+    open(() => {
+      if (j === -1) {
+        box(-6, y, -4, 72, 0.24, 10, steel);
+        box(49, y, -4, 14, 0.24, 10, steel);
+      } else if (j === 2) {
+        box(-31, y, -4, 22, 0.24, 10, steel);
+        box(11, y, -4, 26, 0.24, 10, steel);
+      } else {
+        box(
+          (x - 42) / 2,
+          y,
+          -4,
+          x + 42,
+          0.24,
+          j === -4 || j === 4 ? 7 : 10,
+          steel,
+        );
+        box((x - 42) / 2, y, 1.07, x + 42, 0.28, 0.32, red);
+      }
+    });
     if (j === 0 || j === -1) continue;
     // Beyond X = -6 the curved roof is too low for two full-height rooms.
     // These two sets fit in the spare service bays beneath the flight deck.
@@ -825,24 +864,32 @@ export function buildShip() {
     for (let j = 0; j < 5; j++)
       tube(125 + j * 2, 126 + j * 2, Y, Z, 4.66, steel);
   }
-  // Batch by visibility layer, primitive and shading instead of issuing one draw per detail.
-  for (const { g, parent, lit, list } of batches.values()) {
-    const m = new T.InstancedMesh(g, lit ? lamps : enamel, list.length);
-    list.forEach(([mat, color], i) => {
-      m.setMatrixAt(i, mat);
-      m.setColorAt(i, color);
-    });
+  // Batch by visibility layer and primitive instead of issuing one draw per detail.
+  const scales = [new Set(), new Set()];
+  for (const [parent, kit] of frames)
+    [assemble(kit.parts, true), district(kit.parts, [36, 36, 48])].forEach(
+      (g, i) => {
+        scales[i].add(g);
+        parent.add(g);
+      },
+    );
+  for (const { parent, mat, casts, list } of surfaces.values()) {
+    const m = new T.Mesh(mergeGeometries(list), mat);
+    if (casts) m.layers.enable(CASTS);
     parent.add(m);
   }
-  for (const { parent, mat, list } of surfaces.values())
-    parent.add(new T.Mesh(mergeGeometries(list), mat));
+  double(ship);
   const interior = sets.assemble();
   groups.inside.add(interior.root);
   return {
     ship,
     views: sets.views,
+    crew: interior,
     detail(pixels, camera) {
-      if (groups.inside.visible) interior.update(pixels, camera);
+      scales.forEach((list, near) =>
+        list.forEach((g) => (g.visible = pixels >= 19 === !!near)),
+      );
+      return groups.inside.visible && interior.update(pixels, camera);
     },
     show(mode) {
       groups.farInside.visible = mode === "frame";

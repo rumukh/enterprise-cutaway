@@ -22,6 +22,7 @@ import {
   locker,
   caseBox,
   keys,
+  pillow,
 } from "./fittings.js";
 
 function rack(k, x, y, z, n) {
@@ -44,7 +45,6 @@ function rack(k, x, y, z, n) {
 }
 export function sickbay(k, seed, staffed) {
   // Long axis of the biobed is X. Rotate an ordinary rig so its back lies on the pad.
-  k.shadow(-0.89, 0, -1.34, 3.33, 1.66);
   k.box(-0.89, 0.05, -1.34, 1.814, 0.1, 0.751, dark);
   k.box(-0.89, 0.419, -1.34, 1.717, 0.68, 0.658, 0x828e98);
   k.slab(-0.89, 0.462, -1.001, 1.605, 0.519, 0.044, bone);
@@ -61,15 +61,16 @@ export function sickbay(k, seed, staffed) {
         0.018,
         [cyan, orange, mint, light][i],
       );
-  k.box(-0.89, 0.81, -1.34, 2.296, 0.151, 1.013, cream);
-  k.box(-0.89, 0.916, -1.34, 2.208, 0.083, 0.933, 0x557f94);
-  k.box(-1.736, 0.984, -1.34, 0.432, 0.078, 0.677, cream, [0, 0, -0.074]);
+  k.box(-0.89, 0.81, -1.34, 2.296, 0.13, 1.013, cream, 0, "ceramic");
+  k.slab(-0.89, 0.8, -1.34, 2.31, 0.022, 1.027, silver, 0, "metal");
+  k.pad(-0.89, 0.912, -1.34, 2.2, 0.092, 0.92, 0x4a7388);
+  pillow(k, -1.7, 1.0, -1.34, 0.42, 0.13, 0.66, 0);
   if (staffed) {
-    k.at(0.053, 1.048, -1.34, [-Q, 0, Q], () => {
+    k.at(0.053, 1.062, -1.34, [-Q, 0, Q], () => {
       k.person(0, 0, 0, "support", 0, {
         id: 2,
-        noShadow: true,
-        head: [0.03, -0.18],
+        hip: 0.918,
+        head: [-0.12, -0.18],
         hands: [
           [-0.118, 0.995, 0.155],
           [0.129, 1.021, 0.151],
@@ -81,21 +82,19 @@ export function sickbay(k, seed, staffed) {
         toes: [-0.175, -0.18],
       });
     });
-    // Sheet draped over the lower legs; rolled side bolsters.
-    k.box(-0.282, 1.116, -1.34, 0.991, 0.345, 0.638, 0x6f9fb4);
-    k.box(-0.768, 1.152, -1.34, 0.089, 0.298, 0.657, bone);
-    for (let j = 0; j < 3; j++)
-      k.box(
-        -0.691 + j * 0.036,
-        1.289,
-        -1.34,
-        0.014,
-        0.011,
-        0.623,
-        j === 1 ? mustard : cream,
-      );
-    for (const s of [-1, 1])
-      k.box(-0.273, 1.093, -1.34 + s * 0.346, 0.996, 0.297, 0.099, 0x51798f);
+    k.form("sheet", -0.86, 0.95, -1.34, 0x7fa8b8, 0, "cloth");
+    // The turned-down edge.
+    k.pad(
+      -0.83,
+      1.246,
+      -1.34,
+      0.12,
+      0.03,
+      0.42,
+      0xe9e5d8,
+      [0, 0, 0.05],
+      "cloth",
+    );
     k.person(-1.116, 0, -2.003, "medic", -0.18, {
       id: 11,
       pose: "scan",
@@ -107,12 +106,20 @@ export function sickbay(k, seed, staffed) {
       ],
     });
   }
-  k.box(-1.288, 1.969, -2.87, 2.458, 1.188, 0.149, 0x464d58);
+  k.box(-1.288, 1.969, -2.87, 2.458, 1.188, 0.149, 0x3c434d);
+  for (const s of [-1, 1])
+    for (const t of [-1, 1])
+      k.rod(-1.288 + s * 1.18, 1.969 + t * 0.55, -2.794, 0.012, 0.006, silver, [
+        Q,
+        0,
+        0,
+      ]);
   monitor(k, "bio", -1.724, 2.014, -2.767, 1.252, 0.887);
   monitor(k, "ecg", -0.53, 2.207, -2.767, 0.737, 0.452);
   k.print("patch", -0.536, 1.69, -2.791, 0.786, 0.299);
   k.box(-1.29, 2.628, -2.721, 2.565, 0.092, 0.421, cream);
-  k.glow(-1.29, 2.565, -2.552, 2.143, 0.038, 0.103, light);
+  k.glow(-1.29, 2.565, -2.552, 2.143, 0.038, 0.103, light, "slab", 0, 5);
+  k.lamp(-0.9, 2.7, -1.2, 1.7, 0.5, 0xf4f8ff, 5);
   // Side cart, medicine drawers and a bank of sample vials.
   locker(k, 0.456, 0.061, -2.51, 0.862, 1.041, 0.646, cream, 4);
   k.box(0.456, 1.128, -2.51, 0.916, 0.071, 0.704, dark);
@@ -130,7 +137,6 @@ export function sickbay(k, seed, staffed) {
       i ? 0x51798f : dark,
     );
   k.at(0.706, 0, -0.866, -0.192, () => {
-    k.shadow(0, 0, 0, 0.975, 0.926);
     for (const s of [-1, 1])
       for (const t of [-1, 1]) {
         k.rod(s * 0.21, 0.535, t * 0.147, 0.017, 0.92, silver, 0, "metal");
@@ -195,7 +201,6 @@ export function transporter(k, seed, staffed) {
   }
   // Freestanding three-slider transporter console.
   k.at(1.772, 0, -0.834, -0.415, () => {
-    k.shadow(0, 0, 0, 1.662, 1.312);
     k.box(0, 0.058, 0, 1.046, 0.116, 0.564, dark);
     k.box(0, 0.479, 0, 0.963, 0.798, 0.499, bone);
     k.box(0, 0.49, 0.25, 0.816, 0.61, 0.035, 0x394650);
@@ -251,7 +256,6 @@ export function plant(k, x, y, z, seed = 1, size = 1) {
   );
 }
 export function laboratory(k, seed, staffed, botany = false) {
-  k.shadow(-0.798, 0, -1.482, 4, 1.556);
   for (let j = 0; j < 4; j++)
     locker(
       k,

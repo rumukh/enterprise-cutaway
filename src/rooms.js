@@ -106,7 +106,6 @@ export function hullRoom(k, deck, j) {
 function machinery(k, seed, staffed) {
   for (let i = 0; i < 3; i++) {
     let x = -2.07 + i * 1.131;
-    k.shadow(x, 0.004, -1.876, 1.49, 1.58);
     k.rod(x, 1.316, -1.877, 0.435, 2.441, 0x376570);
     for (const [h, r, c] of [
       [0.094, 0.485, dark],
@@ -215,23 +214,39 @@ function stores(k, seed, staffed) {
       both: "crate",
     });
 }
+// What people walk on, and the coloured gel that washes the grey wall of each kind of room.
+const decor = {
+  briefing: ["carpet", 0x4b5a66, 0x6d86ff],
+  sickbay: ["ceramic", 0x6d7b84, 0x5fb4ff],
+  quarters: ["carpet", 0x5d4a50, 0xb972ff],
+  transporter: ["carpet", 0x434d58, 0x8d78ff],
+  chess: ["carpet", 0x4d5f5c, 0xff8c4d],
+  lab: ["ceramic", 0x64757c, 0x4fe0a0],
+  grow: ["ceramic", 0x5d7266, 0xff8fd0],
+  support: ["steel", 0x5b6872, 0x3fd3c0],
+  systems: ["carpet", 0x46505f, 0x5a9dff],
+  stores: ["steel", 0x626c72, 0xffb468],
+  aux: ["steel", 0x586470, 0x6f8cff],
+};
 function cabin(k, w, type, seed, staffed, hero) {
   const h = 2.945,
     doorX = w / 2 - 0.991,
-    wall = seed % 2 ? 0x889ba4 : 0x81929d;
-  k.slab(0, 0.017, -1.52, w, 0.034, 3.044, dark);
-  k.slab(
-    0,
-    0.02,
-    -1.536,
-    w - 0.138,
-    0.037,
-    2.976,
-    seed % 2 ? 0x657683 : 0x566976,
-  );
-  k.slab(0, h / 2, -3.11, w, h, 0.202, wall);
-  k.slab(-w / 2, h / 2, -1.511, 0.161, h, 3.204, cream);
-  k.slab(-w / 2, h / 2, 0.066, 0.212, h, 0.163, red);
+    wall = seed % 2 ? 0x8b9aa2 : 0x84949d,
+    [floor, tone, gel] = decor[type],
+    plates = floor === "steel";
+  k.open(() => {
+    k.slab(0, 0.017, -1.52, w, 0.034, 3.044, dark);
+    k.slab(0, 0.02, -1.536, w - 0.138, 0.037, 2.976, tone, 0, floor);
+  });
+  if (plates)
+    for (let i = 1; i < 6; i++)
+      k.slab(-w / 2 + (i * w) / 6, 0.0385, -1.536, 0.008, 0.003, 2.9, charcoal);
+  if (floor === "ceramic")
+    for (let i = 1; i < 10; i++)
+      k.slab(-w / 2 + (i * w) / 10, 0.0385, -1.536, 0.003, 0.0014, 2.9, dark);
+  k.slab(0, h / 2, -3.11, w, h, 0.202, wall, 0, "wall");
+  k.slab(-w / 2, h / 2, -1.511, 0.161, h, 3.204, cream, 0, "wall");
+  k.box(-w / 2, h / 2, 0.066, 0.212, h, 0.163, red);
   k.at(0, 0.039, 0, 0, () => {
     if (hero)
       k.mark(
@@ -247,36 +262,75 @@ function cabin(k, w, type, seed, staffed, hero) {
         Math.min(w + 0.13, 6.44),
       );
     panel(k, 0, 1.462, -3, w - 0.106, 2.914, wall);
-    k.slab(0, 2.764, -2.853, w - 0.124, 0.309, 0.279, dark);
-    k.slab(0, 2.661, -2.692, w - 0.124, 0.046, 0.045, seed % 3 ? red : mustard);
-    k.slab(0, 0.089, -2.901, w - 0.076, 0.178, 0.114, dark);
-    k.slab(-w / 2 + 0.118, 1.474, -1.538, 0.061, 2.918, 3.014, bone);
-    k.slab(-w / 2 + 0.18, 0.089, -1.498, 0.069, 0.178, 2.974, steel);
-    k.slab(
-      -w / 2 + 0.178,
+    k.lamp(-w / 2 + 0.7, 0.1, -2.72, 0.7, 0.16, gel, 5.5, [0.55, 1, -0.25]);
+    // A soffit with a cable tray and two pipes under it.
+    k.slab(0, 2.78, -2.853, w - 0.124, 0.27, 0.279, dark);
+    k.box(0, 2.652, -2.7, w - 0.124, 0.03, 0.04, seed % 3 ? red : mustard);
+    [
+      [2.56, -2.86, 0.036, seed % 3 ? 0x8a6a4e : aqua],
+      [2.575, -2.765, 0.022, silver],
+    ].forEach(([y, z, r, colour]) =>
+      k.rod(
+        0,
+        y,
+        z,
+        r,
+        w - 0.18,
+        colour,
+        [0, 0, Q],
+        colour === silver ? "metal" : "matte",
+      ),
+    );
+    for (let i = 0; i < 4; i++) {
+      const x = -w / 2 + 0.5 + (i * (w - 1)) / 3;
+      k.slab(x, 2.6, -2.82, 0.03, 0.11, 0.2, steel);
+      k.rod(x + 0.34, 2.56, -2.86, 0.045, 0.05, steel, [0, 0, Q]);
+    }
+    k.box(0, 0.075, -2.94, w - 0.076, 0.15, 0.05, dark);
+    k.slab(0, 0.153, -2.938, w - 0.076, 0.008, 0.052, silver, 0, "metal");
+    k.slab(-w / 2 + 0.118, 1.474, -1.538, 0.061, 2.918, 3.014, bone, 0, "wall");
+    k.box(-w / 2 + 0.17, 0.075, -1.498, 0.05, 0.15, 2.974, dark);
+    for (const z of [-1.1, -2.1])
+      k.slab(-w / 2 + 0.15, 1.45, z, 0.006, 2.6, 0.009, charcoal);
+    k.box(
+      -w / 2 + 0.172,
       2.656,
       -1.521,
-      0.066,
-      0.111,
+      0.05,
+      0.06,
       2.946,
       seed % 3 ? red : mustard,
     );
-    k.slab(-w / 2 + 0.163, 1.421, -0.477, 0.077, 2.85, 0.218, charcoal);
-    k.glow(-w / 2 + 0.202, 1.427, -0.473, 0.018, 1.689, 0.066, light);
-    k.slab(0, 2.864, -0.834, w - 0.136, 0.109, 0.528, steel);
-    k.glow(0, 2.799, -0.766, w * 0.699, 0.043, 0.244, seed % 4 ? light : cyan);
-    k.slab(0, 2.92, -1.549, w, 0.034, 3.061, 0x727986);
-    for (const side of [-1, 1])
-      k.slab(side * (w / 2 - 0.34), 2.782, -0.183, 0.421, 0.274, 0.184, dark);
-    k.slab(0, 0.012, -0.132, w - 0.205, 0.02, 0.042, steel);
-    k.glow(doorX, 0.009, -0.319, 1.233, 0.009, 0.033, seed % 3 ? light : cyan);
+    k.box(-w / 2 + 0.163, 1.421, -0.477, 0.077, 2.85, 0.2, charcoal);
+    k.glow(-w / 2 + 0.202, 1.427, -0.473, 0.018, 1.689, 0.05, light);
+    k.open(() => {
+      // Ceiling fixture: a steel trough, its diffuser and three louvres.
+      k.slab(0, 2.864, -0.834, w - 0.136, 0.109, 0.528, steel);
+      k.glow(
+        0,
+        2.799,
+        -0.766,
+        w * 0.699,
+        0.043,
+        0.244,
+        seed % 4 ? light : 0xd9f1ff,
+        "slab",
+        0,
+        6.2,
+      );
+      for (let i = -2; i <= 2; i++)
+        k.slab(i * w * 0.14, 2.774, -0.766, 0.012, 0.03, 0.262, silver);
+      k.slab(0, 2.92, -1.549, w, 0.034, 3.061, 0x727986);
+    });
+    k.box(0, 0.012, -0.132, w - 0.205, 0.016, 0.042, silver, 0, "metal");
+    k.glow(doorX, 0.011, -0.319, 1.233, 0.009, 0.02, seed % 3 ? light : cyan);
     door(
       k,
       doorX,
       0,
       -2.931,
       locations[type],
-      seed % 3 ? 0xb33830 : 0x327174,
+      seed % 3 ? 0xa03128 : 0x2c6266,
       1.175,
     );
     if (w > 6.78) {

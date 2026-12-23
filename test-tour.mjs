@@ -39,6 +39,9 @@ try {
     assert.equal(await ui.locator("#title").textContent(), "Медотсек");
     await ui.locator("#next-detail").click();
     assert.equal(await ui.locator("#title").textContent(), "Лаборатория");
+    await ui
+      .locator("html[data-crew=aboard]")
+      .waitFor({ state: "attached", timeout: 90000 });
     await ui.locator("#close").click();
     assert(await ui.locator("aside").isHidden());
     assert.deepEqual(errors, []);
@@ -69,14 +72,22 @@ try {
     });
     const hit = (s) => (touch ? page.tap(s) : page.click(s));
     const lang = touch ? "ru" : "en";
+    // Everybody dressed, the still developed: from here on the picture no longer changes.
+    const settle = () =>
+      page.waitForSelector("html[data-crew=aboard][data-still=ready]", {
+        state: "attached",
+        timeout: 90000,
+      });
     const snap = async (name) => {
-      if (process.env.SHOTS)
-        await page.screenshot({
-          path: `${process.env.SHOTS}/${width}-${name}.png`,
-        });
+      if (!process.env.SHOTS) return;
+      await settle();
+      await page.screenshot({
+        path: `${process.env.SHOTS}/${width}-${name}.png`,
+      });
     };
-    const picture = async () =>
-      createHash("sha256")
+    const picture = async () => {
+      await settle();
+      return createHash("sha256")
         .update(
           await page.screenshot({
             clip: {
@@ -88,6 +99,7 @@ try {
           }),
         )
         .digest("hex");
+    };
     const checkTitle = async (shot) => {
       assert.equal(await page.locator("#title").textContent(), shot.text);
       assert(page.url().endsWith("/" + shot.id), page.url());
@@ -98,7 +110,7 @@ try {
       assert.equal(await page.locator("aside").isVisible(), true);
       assert.equal(await page.locator("#directory").isVisible(), false);
     };
-    await page.goto(base + "?lang=" + lang + "#bridge");
+    await page.goto(base + "?samples=1&lang=" + lang + "#bridge");
     await page.waitForSelector("#loading", { state: "hidden" });
     assert.equal(await page.locator("html").getAttribute("lang"), lang);
     await snap("bridge");

@@ -20,6 +20,8 @@ import {
   monitor,
   sign,
   locker,
+  cover,
+  pillow,
 } from "./fittings.js";
 import { plant } from "./science.js";
 import { mug, book } from "./props.js";
@@ -60,22 +62,11 @@ function folios(k, x, y, z, n) {
 export function quarters(k, seed, staffed) {
   const color = [0x4599b5, 0xb17045, 0x508a7d, 0xaf5249][seed % 4];
   // A berth against a built-in bookcase, with trunk drawers and folded linen.
-  k.shadow(-1.263, 0, -1.971, 3.318, 1.961);
   locker(k, -1.243, 0.064, -1.966, 2.36, 0.401, 0.947, teak, 2);
-  k.box(-1.242, 0.557, -1.951, 2.39, 0.192, 1.128, 0xf1e9d3);
-  k.box(-0.952, 0.653, -1.958, 1.765, 0.12, 1.14, color);
-  k.box(-0.952, 0.58, -1.408, 1.765, 0.21, 0.057, color);
-  for (let j = 0; j < 3; j++)
-    k.box(
-      -1.733 + j * 0.059,
-      0.707,
-      -1.959,
-      0.034,
-      0.032,
-      1.153,
-      j === 1 ? mustard : bone,
-    );
-  k.box(-2.114, 0.72, -1.952, 0.533, 0.134, 0.834, cream, [0, 0.045, -0.16]);
+  k.pad(-1.242, 0.557, -1.951, 2.36, 0.19, 1.1, 0xe8e0cd, 0, "cloth");
+  cover(k, "blanket", -0.96, 0.676, -1.93, 1.76, 1.06, 0.2, color);
+  cover(k, "fold", -1.76, 0.688, -1.932, 0.24, 1.07, 0.16, 0xe6e0d2);
+  pillow(k, -2.1, 0.728, -1.952, 0.5, 0.2, 0.8, [0, 0.05, -0.12]);
   k.box(-2.457, 0.642, -1.974, 0.1, 1.217, 1.181, teak);
   k.slab(-1.226, 1.556, -2.878, 2.552, 1.953, 0.144, 0x744436);
   k.box(-1.226, 1.647, -2.766, 2.158, 1.026, 0.106, cream);
@@ -91,7 +82,17 @@ export function quarters(k, seed, staffed) {
   k.slab(0.438, 1.743, -2.706, 0.842, 0.064, 0.529, teak);
   plant(k, 0.273, 1.777, -2.672, seed, 0.814);
   folios(k, 0.544, 1.78, -2.691, 5);
-  k.print("carpet", -0.628, 0.005, -0.78, 3.538, 1.219, [-Q, 0, 0]);
+  k.box(
+    -0.628,
+    0.006,
+    -0.72,
+    3.2,
+    0.012,
+    1.15,
+    [0x2f4a57, 0x5b3a2b, 0x32504a, 0x4c3138][seed % 4],
+    0,
+    "carpet",
+  );
   chair(k, 0.456, 0.006, -0.783, -0.984);
   if (staffed)
     k.person(0.456, 0.006, -0.783, "science", -0.984, {
@@ -174,7 +175,6 @@ export function tableRoom(k, seed, staffed, recreation = false) {
   }
   const x = -0.73,
     z = -1.226;
-  k.shadow(x, 0, z, 2.754, 1.72);
   k.at(x, 0, z, 0, () => {
     k.rod(0, 0.038, 0, 0.362, 0.075, dark);
     k.put("taper", bone, 0, 0.41, 0, 0.122, 0.741, 0.122, [PI, 0, 0]);

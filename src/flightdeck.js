@@ -1,3 +1,5 @@
+import * as T from "three";
+import { forge } from "./kit.js";
 import {
   PI,
   Q,
@@ -25,35 +27,76 @@ import {
   keys,
 } from "./fittings.js";
 
+// Side view of the shuttle, bow to +X: a flat roof, a raked windscreen and a blunt chin.
+const outline = (grow = 0) => {
+  const s = new T.Shape();
+  [
+    [-2.86, 0.6],
+    [-2.86, 2.52],
+    [-2.62, 2.8],
+    [2.36, 2.8],
+    [2.68, 2.72],
+    [3.17, 1.72],
+    [3.24, 1.16],
+    [3.02, 0.6],
+  ].forEach(([x, y], i) =>
+    s[i ? "lineTo" : "moveTo"](
+      x - Math.sign(x) * grow,
+      y < 1 ? y + grow : y > 2.5 ? y - grow : y,
+    ),
+  );
+  s.closePath();
+  return s;
+};
+const extruded = (shape, depth, bevel) =>
+  new T.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 4,
+    curveSegments: 6,
+  });
+const tube = (depth, bevel) => {
+  const s = outline();
+  s.holes.push(new T.Path(outline(0.095).getPoints().reverse()));
+  return extruded(s, depth, bevel);
+};
+forge("shuttle-shell", () => tube(2.52, 0.035).translate(0, 0, -1.26));
+forge("shuttle-side", () => extruded(outline(0.02), 0.05, 0.03));
+forge("shuttle-cut", () => tube(0.02, 0.004));
+const RAKE = 0.456;
 function runabout(k, n) {
-  const open = n === 7;
-  k.shadow(0, 0, 0, 8.407, 5.564);
+  const open = n === 7,
+    hull = 0xd3cec0;
   // The original three shuttles are still in place; the cut now goes through No. 7.
-  k.box(0, 0.622, 0, 5.644, 0.181, 2.575, cream);
-  k.slab(0, 0.717, 0, 5.484, 0.016, 2.396, dark);
-  k.box(0.039, 2.713, 0, 5.612, 0.157, 2.635, bone);
-  k.slab(0, 2.789, 0, 4.954, 0.079, 1.966, cream);
-  k.box(-2.758, 1.668, 0, 0.151, 2.117, 2.546, bone);
-  k.box(2.851, 1.673, 0, 0.656, 2.027, 2.555, cream, [0, 0, 0.212]);
+  k.form("shuttle-shell", 0, 0, 0, hull);
+  k.slab(0, 0.717, 0, 5.44, 0.016, 2.4, 0x3b4650, 0, "carpet");
+  k.box(-0.1, 2.845, 0, 4.7, 0.05, 1.8, hull);
+  k.slab(-0.1, 2.873, 0, 4.4, 0.012, 0.5, 0xb5b2a6);
+  for (const x of [-2.1, -0.8, 0.5, 1.8])
+    k.slab(x, 2.8365, 0, 0.012, 0.006, 2.5, charcoal);
+  // Three panes of the windscreen follow the rake of the bow.
+  k.at(2.925, 2.23, 0, [0, 0, RAKE], () => {
+    for (const z of [-0.8, 0, 0.8]) {
+      k.box(0.012, 0, z, 0.05, 0.62, 0.72, charcoal);
+      k.box(0.03, 0, z, 0.03, 0.52, 0.62, 0x101820, 0, "gloss");
+    }
+  });
   for (let s of [-1, 1]) {
-    k.box(3.092, 2.174, s * 0.614, 0.156, 0.481, 1.155, black, [0, 0, 0.212]);
-    k.box(3.126, 2.216, s * 0.614, 0.13, 0.283, 1.079, 0x37485a, [0, 0, 0.212]);
-    k.slab(
-      3.105,
-      2.31,
-      s * 0.614,
-      0.171,
-      0.042,
-      1.064,
-      0x8299a3,
-      [0, 0, 0.212],
-    );
-    k.rod(-0.312, 0.41, s * 1.674, 0.336, 5.818, silver, [0, 0, Q]);
-    k.rod(2.61, 0.41, s * 1.674, 0.339, 0.168, dark, [0, 0, Q]);
+    k.rod(-0.312, 0.41, s * 1.674, 0.336, 5.7, silver, [0, 0, Q], "steel");
+    for (let j = 0; j < 7; j++)
+      k.rod(-2.2 + j * 0.62, 0.41, s * 1.674, 0.3385, 0.012, charcoal, [
+        0,
+        0,
+        Q,
+      ]);
+    k.rod(2.59, 0.41, s * 1.674, 0.345, 0.17, dark, [0, 0, Q]);
+    k.rod(2.7, 0.41, s * 1.674, 0.32, 0.06, silver, [0, 0, Q], "metal");
     k.put(
       "dome",
-      0xee5737,
-      2.696,
+      0xff5a2e,
+      2.72,
       0.41,
       s * 1.674,
       0.286,
@@ -61,54 +104,84 @@ function runabout(k, n) {
       0.286,
       [0, 0, -Q],
       "lit",
+      1.7,
     );
     k.box(0, 0.583, 1.36 * s, 2.103, 0.401, 0.687, steel);
-    k.slab(-0.502, 0.425, 2.009 * s, 4.046, 0.149, 0.031, dark);
-    k.slab(-0.524, 0.457, 2.026 * s, 3.241, 0.029, 0.012, bone);
-    for (let j = 0; j < 5; j++)
-      k.rod(-3.211 + j * 0.097, 0.41, s * 1.674, 0.349, 0.051, dark, [0, 0, Q]);
+    k.box(-0.502, 0.425, 2.004 * s, 4.046, 0.13, 0.03, dark);
+    k.slab(-0.524, 0.45, 2.021 * s, 3.241, 0.022, 0.012, bone);
+    for (let j = 0; j < 6; j++)
+      k.rod(-3.17 + j * 0.09, 0.41, s * 1.674, 0.351, 0.045, dark, [0, 0, Q]);
+    k.rod(-3.32, 0.41, s * 1.674, 0.27, 0.05, black, [0, 0, Q]);
     for (let a of [-2.015, 1.743]) {
-      k.box(a, 0.061, s * 1.674, 0.739, 0.124, 0.38, charcoal);
-      k.rod(a, 0.411, s * 1.674, 0.349, 0.134, steel, [0, 0, Q], "metal");
+      k.box(a, 0.061, s * 1.674, 0.739, 0.09, 0.38, charcoal, 0, "rubber");
+      k.rod(a, 0.411, s * 1.674, 0.352, 0.134, steel, [0, 0, Q], "metal");
+      k.box(a, 0.13, s * 1.674, 0.2, 0.12, 0.2, silver, 0, "metal");
     }
     k.glow(
       -2.604,
-      2.684,
-      s * 1.339,
-      0.197,
-      0.079,
-      0.059,
+      2.6,
+      s * 1.315,
+      0.16,
+      0.06,
+      0.04,
       s > 0 ? mint : orange,
       "box",
+      0,
+      2,
     );
     if (open && s > 0) continue;
-    k.box(0, 1.677, s * 1.249, 5.581, 2.074, 0.117, cream);
-    k.slab(0, 1.21, s * 1.319, 5.56, 0.114, 0.013, red);
-    k.slab(0, 1.106, s * 1.319, 5.56, 0.045, 0.014, mustard);
+    const Z = s * 1.302;
+    k.form("shuttle-side", 0, 0, s > 0 ? 1.23 : -1.28, hull);
+    k.slab(0.06, 1.21, s * 1.314, 5.86, 0.1, 0.008, red);
+    k.slab(0.06, 1.115, s * 1.314, 5.9, 0.036, 0.008, mustard);
     for (let j = 0; j < 4; j++) {
-      k.box(-0.31 + j * 0.636, 2.296, s * 1.321, 0.521, 0.281, 0.042, dark);
-      k.box(-0.31 + j * 0.636, 2.296, s * 1.349, 0.422, 0.213, 0.024, 0x5e737f);
+      k.box(-0.31 + j * 0.636, 2.27, Z, 0.52, 0.3, 0.05, charcoal);
+      k.box(
+        -0.31 + j * 0.636,
+        2.27,
+        Z + s * 0.022,
+        0.44,
+        0.22,
+        0.02,
+        0x141d26,
+        0,
+        "gloss",
+      );
     }
-    k.slab(-1.736, 1.642, s * 1.357, 1.165, 1.894, 0.095, steel);
-    k.box(-1.736, 1.648, s * 1.421, 1.077, 1.789, 0.058, bone);
-    k.slab(-1.736, 1.241, s * 1.456, 1.066, 0.107, 0.016, red);
-    k.slab(-1.412, 1.673, s * 1.462, 0.128, 0.054, 0.022, black);
+    // A two-part hatch in its gasket, with a grab handle and a tread below.
+    k.box(-1.736, 1.642, Z, 1.15, 1.85, 0.05, charcoal, 0, "rubber");
+    k.box(-1.736, 2.09, Z + s * 0.018, 1.1, 0.88, 0.05, hull);
+    k.box(-1.736, 1.19, Z + s * 0.018, 1.1, 0.88, 0.05, hull);
+    k.slab(-1.736, 1.21, Z + s * 0.044, 1.09, 0.1, 0.006, red);
+    k.cable(
+      [
+        [-1.34, 1.5, Z + s * 0.04],
+        [-1.34, 1.52, Z + s * 0.09],
+        [-1.34, 1.74, Z + s * 0.09],
+        [-1.34, 1.76, Z + s * 0.04],
+      ],
+      0.013,
+      silver,
+      8,
+      "metal",
+    );
+    for (const x of [-0.95, 1.95, 2.6])
+      k.slab(x, 1.7, Z + s * 0.0105, 0.01, 2.1, 0.004, 0x6b6a62);
     k.print(
       n === 7 ? "NCC-1701 / 7" : n === 1 ? "NCC-1701 / 1" : "NCC-1701 / 2",
       0.791,
       1.747,
-      s * 1.339,
+      s * 1.3165,
       2.694,
       0.339,
       s > 0 ? 0 : PI,
     );
   }
   if (!open) return;
-  for (const x of [-2.669, 2.55])
-    k.box(x, 1.653, 1.273, 0.123, 2.042, 0.149, red);
-  k.slab(-0.057, 0.728, 1.289, 5.383, 0.088, 0.149, red);
-  k.slab(0.036, 2.572, 1.254, 5.404, 0.188, 0.204, cream);
-  k.print("GALILEO", 0.067, 2.566, 1.362, 1.335, 0.158);
+  k.form("shuttle-cut", 0, 0, 1.294, red);
+  k.box(0.036, 2.62, 1.2, 5.3, 0.17, 0.2, hull);
+  sign(k, "GALILEO", 0.067, 2.6, 1.308, 1.335, 0.158);
+  k.lamp(0, 2.44, 0.2, 4.4, 0.7, light, 4.5);
   k.glow(0, 2.47, 1.137, 4.724, 0.041, 0.068, light);
   k.at(0, 0.725, 0, 0, () => {
     k.slab(0, 1.674, -1.159, 5.262, 0.066, 0.056, red);
@@ -178,7 +251,6 @@ function runabout(k, n) {
   });
 }
 function serviceCart(k) {
-  k.shadow(0, 0, 0, 1.886, 1.366);
   for (let s of [-1, 1])
     for (let t of [-1, 1]) {
       k.rod(s * 0.578, 0.119, t * 0.241, 0.121, 0.089, black, [Q, 0, 0]);

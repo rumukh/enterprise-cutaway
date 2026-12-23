@@ -21,7 +21,6 @@ import {
 function helm(k) {
   // Work in the pilots' frame: the local Z axis now points towards the bow.
   k.at(-1.34, 0, 0, -Q, () => {
-    k.shadow(0, 0, 0.834, 3.6, 1.65);
     k.box(0, 0.067, 0.881, 2.83, 0.134, 0.64, charcoal);
     k.box(0, 0.411, 0.91, 2.68, 0.651, 0.51, bone);
     k.box(0, 0.413, 0.628, 2.479, 0.477, 0.057, steel);
@@ -151,7 +150,8 @@ function stations(k) {
       k.box(0, 0.813, 0.272, 1.856, 0.081, 0.831, charcoal);
       k.slab(0, 1.42, -0.108, 2.016, 1.267, 0.25, 0x191d27);
       k.box(0, 1.996, -0.078, 2.074, 0.11, 0.33, bone);
-      k.glow(0, 1.928, 0.086, 1.862, 0.047, 0.024, light);
+      k.glow(0, 1.928, 0.086, 1.862, 0.03, 0.024, light, "slab", 0, 4);
+      k.lamp(0, 1.905, 0.1, 1.86, 0.1, light, 7, [0, -1, 0.42]);
       k.box(0, 2.112, -0.044, 2.036, 0.165, 0.33, 0x42434f);
       k.slab(0, 2.206, -0.057, 2.05, 0.045, 0.326, red);
       monitor(k, plots[i], -0.086, 1.573, 0.026, 1.471, 0.533, 0.068);
@@ -225,14 +225,21 @@ function stations(k) {
     [4.47, 4.956],
     [5.244, 5.96],
   ]) {
-    const p = (a, h) => [3.388 * Math.cos(a), h, 3.388 * Math.sin(a)];
-    for (let i = 0; i <= 12; i++) {
-      const a = first + ((last - first) * i) / 12;
-      if (i) k.bar(p(a - (last - first) / 12, 0.771), p(a, 0.771), 0.052, red);
-      if (i % 4 === 0) {
-        k.bar(p(a, 0), p(a, 0.761), 0.028, steel);
-        k.bar(p(a, 0), p(a, 0.074), 0.07, charcoal);
-      }
+    const p = (a, h, r = 3.388) => [r * Math.cos(a), h, r * Math.sin(a)],
+      along = (n, h) =>
+        Array.from({ length: n + 1 }, (_, i) =>
+          p(first + ((last - first) * i) / n, h),
+        );
+    k.cable(along(8, 0.771), 0.046, red, 10, "paint");
+    k.cable(along(8, 0.4), 0.014, silver, 10, "metal");
+    for (const a of [first, last])
+      k.put("ball", red, ...p(a, 0.771), 0.046, 0.046, 0.046);
+    for (let i = 0; i <= 3; i++) {
+      const a = first + (last - first) * (0.08 + i * 0.28);
+      k.bar(p(a, 0), p(a, 0.745), 0.022, silver, "rod", "metal");
+      k.bar(p(a, 0), p(a, 0.018), 0.062, steel);
+      k.bar(p(a, 0.018), p(a, 0.05), 0.034, charcoal);
+      k.bar(p(a, 0.72), p(a, 0.748), 0.034, charcoal);
     }
   }
 }
@@ -241,13 +248,21 @@ export function bridge(k) {
   k.mark("watch", [0.593, 1.04, -0.071], [-0.5, 0.14, 1], 4.284);
   k.mark("comms", [2.336, 1.001, -0.416], [0.052, 0.105, 1], 4.045);
   // Deck zero is the top surface of the command platform, not the base of the dome.
-  k.rod(0, -0.253, 0, 5.96, 0.204, 0x434955);
-  k.rod(0, -0.181, 0, 5.872, 0.064, 0x646576);
-  k.rod(0, -0.091, 0, 3.851, 0.18, 0x333c48);
-  k.rod(0, -0.062, 0, 3.832, 0.074, bone);
-  k.rod(0, -0.019, 0, 3.765, 0.038, 0x597080);
-  k.rod(0, -0.009, 0, 3.68, 0.02, 0x4c5964);
-  k.print("carpet", -0.184, 0.002, 0, 4.978, 3.684, [-Q, 0, 0]);
+  k.open(() => {
+    k.rod(0, -0.253, 0, 5.96, 0.204, 0x434955);
+    k.rod(0, -0.181, 0, 5.872, 0.064, 0x4d5564, 0, "carpet");
+    k.rod(0, -0.1, 0, 3.851, 0.16, 0x333c48);
+    k.rod(0, -0.011, 0, 3.86, 0.022, silver, 0, "metal");
+    k.rod(0, -0.004, 0, 3.8, 0.012, 0x566270, 0, "carpet");
+  });
+  for (let i = 0; i < 40; i++)
+    k.at(0, 0, 0, (i * PI) / 20, () =>
+      k.slab(0, -0.1, 3.852, 0.006, 0.13, 0.004, black),
+    );
+  // The dome is one large soft light; the walls are tinted from below as on the stage.
+  k.lamp(0.3, 3.9, -0.5, 6, 4.6, 0xfff0dc, 1.5);
+  k.lamp(-2.2, 3.2, 2.6, 4, 1.2, 0xffe6cc, 2.6, [0.25, -0.62, -0.75]);
+  k.lamp(3.4, 2.9, 2.2, 3, 1.2, 0xd8e6ff, 2.2, [-0.3, -0.6, -0.8]);
   stations(k);
   helm(k);
   chair(k, 0.41, 0.002, 0, -1.345, true);

@@ -42,8 +42,10 @@ export function passage(k, i) {
       k.slab(-2.216, 1.493, 0.274, 0.201, 2.981, 0.516, cream);
       k.slab(-2.21, 1.494, 0.558, 0.086, 2.953, 0.059, red);
       k.glow(0, 2.665, 0.431, 3.613, 0.064, 0.456, light);
-      k.slab(0, 2.847, 1.913, 4.649, 0.209, 3.599, steel);
-      k.slab(0, 0.008, 1.863, 4.643, 0.016, 1.956, dark);
+      k.open(() => {
+        k.slab(0, 2.847, 1.913, 4.649, 0.209, 3.599, steel);
+        k.slab(0, 0.008, 1.863, 4.643, 0.016, 1.956, dark);
+      });
       for (let s of [-1, 1])
         k.slab(0, 0.02, 1.861 + s * 0.923, 4.648, 0.009, 0.043, mustard);
       if (j === 0 || Math.abs(j) === 2) {
@@ -104,64 +106,78 @@ export function passage(k, i) {
   }
 }
 function manifold(k) {
-  // A warm transfer gallery behind a dark perforated screen. The individual
-  // feeds converge toward the rear bulkhead, even with an orthographic camera.
-  k.box(0, 3.202, -6.364, 9.586, 6.317, 0.386, 0x5b2921);
-  k.print("coils", 0, 3.195, -6.152, 7.91, 5.794);
-  for (let i = -6; i <= 6; i++) {
-    const x = i * 0.56;
-    k.bar(
-      [x * 0.685, 1.163, -5.946],
-      [x, 5.581, -3.004],
-      0.196,
-      0xf87b39,
-      "rod",
-      "lit",
-    );
-    k.bar(
-      [x * 0.685, 1.163, -5.709],
-      [x, 5.581, -2.776],
-      0.048,
-      0xffdb86,
-      "rod",
-      "lit",
-    );
-    for (let j = 0; j < 4; j++) {
-      const a = 0.124 + j * 0.231;
-      k.put(
-        "rod",
-        0x763020,
-        x * (0.685 + 0.315 * a),
-        1.163 + 4.418 * a,
-        -5.946 + 2.942 * a,
-        0.225,
-        0.087,
-        0.225,
-        [0.59, 0, 0],
-      );
+  // A warm transfer gallery behind a dark screen: seven glass columns carry the stream.
+  k.box(0, 3.202, -5.1, 9.586, 6.317, 0.386, 0x4a231c);
+  k.print("coils", 0, 3.195, -4.888, 7.91, 5.794);
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 1.03,
+      z = -3.25;
+    k.rod(x, 3.2, z, 0.15, 5.1, 0xf26a22, 0, "lit").coat[1] = 1.15;
+    k.rod(x, 3.2, z + 0.125, 0.045, 5.1, 0xffcf8f, 0, "lit").coat[1] = 3.2;
+    k.rod(x, 3.2, z, 0.3, 5.1, 0xffc9a0, 0, "glass");
+    for (const [y, r, h] of [
+      [0.52, 0.42, 0.26],
+      [0.7, 0.36, 0.14],
+      [5.7, 0.36, 0.14],
+      [5.88, 0.42, 0.26],
+    ])
+      k.rod(x, y, z, r, h, 0xa8683f, 0, "metal");
+    for (const y of [1.72, 3.2, 4.68]) {
+      k.rod(x, y, z, 0.335, 0.05, 0xb9774a, 0, "metal");
+      k.rod(x, y, z, 0.35, 0.018, 0x5d3b2a, 0, "metal");
     }
-  }
+    for (const s of [-1, 1])
+      k.rod(x + s * 0.36, 3.2, z + 0.05, 0.016, 5.1, silver, 0, "metal");
+  } // The stream lights its own pipework from within and the whole deck in front of it.
+  k.lamp(0, 1.4, -2.3, 6.6, 1.2, 0xff8a45, 3.2, [0, 0.35, -1]);
+  k.lamp(0, 3.2, -2.02, 6.8, 5.3, 0xff7f3a, 2.3, [0, 0, 1]);
   for (const s of [-1, 1]) {
-    k.slab(s * 4.026, 3.218, -3.973, 1.114, 6.371, 4.546, ruby);
-    k.slab(s * 3.697, 3.146, -1.666, 0.358, 6.284, 0.33, 0xbc4630);
-    k.slab(s * 3.497, 3.192, -1.479, 0.101, 5.574, 0.161, bone);
+    k.box(s * 4.026, 3.218, -3.973, 1.114, 6.371, 4.546, ruby);
+    k.box(s * 3.697, 3.146, -1.666, 0.358, 6.284, 0.33, 0x8f3524);
+    k.box(s * 3.497, 3.192, -1.479, 0.101, 5.574, 0.161, bone);
+    for (let i = 0; i < 9; i++)
+      k.rod(s * 3.697, 0.42 + i * 0.68, -1.496, 0.022, 0.016, silver, [
+        Q,
+        0,
+        0,
+      ]);
     k.slab(0, 3.198 + s * 2.853, -2.486, 7.466, 0.483, 2.149, dark);
-    k.glow(0, 3.202 + s * 2.634, -1.763, 6.848, 0.085, 0.054, 0xffaf61);
+    k.glow(0, 3.202 + s * 2.634, -1.763, 6.848, 0.05, 0.054, 0xffaf61);
   }
-  k.slab(0, 1.025, -5.792, 5.538, 0.444, 0.851, 0x7b3c29);
-  k.slab(0, 5.742, -3.021, 7.04, 0.422, 0.798, dark);
+  k.box(0, 0.22, -3.2, 7.3, 0.4, 1.5, 0x3a2620);
   for (let i = -21; i <= 21; i++)
-    k.slab(i * 0.161, 3.167, -2.109, 0.036, 5.232, 0.069, 0x351f21);
+    k.slab(i * 0.161, 3.167, -2.109, 0.022, 5.232, 0.05, 0x1e1514, 0, "steel");
   for (let i = 0; i < 13; i++)
-    k.slab(0, 0.598 + i * 0.427, -2.056, 6.911, 0.055, 0.077, charcoal);
+    k.slab(
+      0,
+      0.598 + i * 0.427,
+      -2.07,
+      6.911,
+      0.03,
+      0.03,
+      0x1e1514,
+      0,
+      "steel",
+    );
   k.box(0, 6.028, -1.416, 7.66, 0.568, 0.592, ruby);
   sign(k, "MATTER STREAM", 0, 6.031, -1.099, 2.337, 0.317);
 }
 function bank(k) {
   for (let i = -1; i < 2; i++) {
     const X = i * 1.871;
-    k.shadow(X, 0.003, -0.546, 2, 1.21);
     k.rod(X, 3.15, -1.512, 0.766, 6.152, aqua);
+    // Riveted seams of the pressure jacket.
+    for (const a of [-0.62, -0.2, 0.2, 0.62])
+      for (let n = 0; n < 12; n++)
+        k.rod(
+          X + 0.768 * Math.sin(a),
+          0.84 + n * 0.44,
+          -1.512 + 0.768 * Math.cos(a),
+          0.013,
+          0.012,
+          silver,
+          [Q, 0, -a, "ZXY"],
+        );
     for (let y of [0.197, 0.647, 1.861, 3, 3.887, 5.14, 6.097]) {
       k.rod(X, y, -1.512, 0.811, 0.138, steel, 0, "metal");
       k.rod(X, y + 0.081, -1.512, 0.802, 0.039, mustard);
@@ -224,7 +240,6 @@ function rail(k, start, end, y, z) {
   }
 }
 function coupling(k) {
-  k.shadow(0, 0, 0, 1.884, 1.153);
   k.box(0, 0.334, 0, 1.002, 0.667, 0.721, steel);
   k.slab(0, 0.092, 0, 1.027, 0.137, 0.756, charcoal);
   k.slab(0, 0.643, 0, 1.036, 0.065, 0.77, mustard);
@@ -264,8 +279,14 @@ export function engineering(k) {
   k.mark("repair", [-3.713, 1.118, 0.089], [-0.114, 0.158, 1], 5.197);
   k.mark("console", [6.854, 1.141, 0.184], [0.181, 0.106, 1], 6.148);
   k.slab(0, 3.161, -7.159, 23.899, 6.363, 0.421, 0x313b47);
-  k.slab(0, 0.001, -1.832, 23.933, 0.009, 5.66, 0x596773);
-  k.slab(0, 6.231, -2.022, 23.995, 0.239, 5.808, 0x3e444d);
+  k.open(() => {
+    k.slab(0, 0.001, -1.832, 23.933, 0.009, 5.66, 0x4f5b66, 0, "steel");
+    for (let i = -11; i <= 11; i++)
+      k.slab(i * 1.04, 0.0062, -1.832, 0.009, 0.003, 5.66, charcoal);
+    for (const z of [-0.36, -1.5, -2.9])
+      k.slab(0, 0.0062, z, 23.9, 0.003, 0.009, charcoal);
+    k.slab(0, 6.231, -2.022, 23.995, 0.239, 5.808, 0x3e444d);
+  });
   k.slab(0, 0.01, 0.763, 22.84, 0.011, 0.039, mustard);
   k.slab(0, 0.011, 0.866, 22.84, 0.011, 0.029, cream);
   manifold(k);
@@ -334,7 +355,6 @@ export function engineering(k) {
   k.person(-7.702, 3.309, 0.164, "engineer", 1.331, { id: 2, pose: "walk" });
   // Central dilithium housing and the transverse control desk.
   k.at(0.449, 0.006, -0.38, 0, () => {
-    k.shadow(0, 0, 0, 3.283, 2.079);
     k.rod(0, 0.083, 0, 0.859, 0.157, charcoal);
     k.put("taper", bone, 0, 0.488, 0, 0.558, 0.74, 0.558, [PI, 0, 0]);
     k.rod(0, 0.886, 0, 0.774, 0.177, steel);
@@ -360,7 +380,6 @@ export function engineering(k) {
     k.rod(0, 1.58, 0, 0.429, 0.052, silver);
   });
   k.at(6.126, 0.007, -0.396, 0, () => {
-    k.shadow(0, 0, 0, 4.565, 1.224);
     for (let i = -1; i < 2; i++)
       locker(k, 1.076 * i, 0.016, 0, 1.047, 0.764, 0.677, bone, 2);
     k.box(0, 0.823, 0, 3.489, 0.104, 0.971, charcoal);
