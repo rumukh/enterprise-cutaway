@@ -125,8 +125,8 @@ try {
         text: b.lastElementChild.textContent,
       })),
     );
-    assert.equal(shots.length, 20);
-    assert.equal(new Set(shots.map((s) => s.id)).size, 20);
+    assert.equal(shots.length, 22);
+    assert.equal(new Set(shots.map((s) => s.id)).size, 22);
     for (const [i, shot] of shots.entries()) {
       if (i) await hit("#crew");
       const selector = `[data-shot="${shot.id}"]`;

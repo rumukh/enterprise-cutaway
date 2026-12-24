@@ -577,6 +577,7 @@ function makeSheet() {
     ["07", "01", "NCC-1701 / 2", "1701"],
     ["MATTER STREAM", "TRANSPORTER  2", "LIFE SUPPORT", "HYDROPONICS"],
     ["PORT", "STARBOARD", "MONITOR", "STANDBY"],
+    ["LIFT  B", "LIFT  C", "TRANSFER", "LANDING"],
   ];
   signs.forEach((labels, i) =>
     tile("plate" + i, () =>
@@ -604,6 +605,30 @@ function makeSheet() {
         ]);
       }),
     ),
+  );
+  // Deck numbers, counted from the bridge down: "deck 1" to "deck 10".
+  tile(
+    "numbers",
+    () => {
+      const [u, , , t] = index.get("numbers");
+      for (let i = 0; i < 10; i++) {
+        const x = (i % 5) * 102,
+          y = Math.floor(i / 5) * 128;
+        c.font = "bold 92px Arial, sans-serif";
+        c.fillStyle = white;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(String(i + 1), x + 51, y + 62, 88);
+        rect(x + 16, y + 113, 70, 5, i % 2 ? red : gold);
+        index.set("deck " + (i + 1), [
+          u + (x + 3 - edge) / size,
+          t - (y + 125 - edge) / size,
+          u + (x + 99 - edge) / size,
+          t - (y + 3 - edge) / size,
+        ]);
+      }
+    },
+    "#142430",
   );
   // One material prints paint and light: `glow` says how much of a tile is a lit screen.
   const mat = equip(

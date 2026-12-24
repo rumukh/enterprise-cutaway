@@ -154,7 +154,7 @@ const drum = (n, foot = 1, bevel = true) =>
   });
 // Sculpted shapes are cut a second time with few facets for the whole-ship view.
 let coarse = false;
-const facets = (n, least = 6) =>
+export const facets = (n, least = 6) =>
   coarse ? Math.max(least, Math.round(n * 0.26)) : n;
 const turned = (points, n = 28) =>
   new T.LatheGeometry(

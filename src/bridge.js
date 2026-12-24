@@ -128,19 +128,10 @@ function stations(k) {
     "reactor",
     "target",
     "scan",
-    "saturn",
   ];
-  const reports = [
-    "bay",
-    "scan",
-    "target",
-    "course",
-    "lock",
-    "ship",
-    "signal",
-    "reactor",
-  ];
-  for (let i = 0; i < 8; i++) {
+  const reports = ["bay", "scan", "target", "course", "lock", "ship", "signal"];
+  // The eighth place belongs to the lift, see lifts.js.
+  for (let i = 0; i < 7; i++) {
     const a = PI + ((i + 0.5) * PI) / 8,
       r = 5.074;
     k.at(Math.cos(a) * r, -0.15, Math.sin(a) * r, -a - Q, () => {
@@ -282,12 +273,12 @@ export function bridge(k) {
       [0.156, 0, 0.413],
     ],
   });
-  k.person(1.98, 0.003, -0.647, "science", -0.92, {
+  k.person(1.66, 0.003, -0.62, "science", -0.92, {
     id: 9,
     pose: "report",
     rank: 1,
   });
-  k.person(3.039, 0, -0.229, "support", -0.72, {
+  k.person(2.5, 0, -1.12, "support", -0.72, {
     id: 13,
     pose: "listen",
     rank: 1,

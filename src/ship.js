@@ -7,6 +7,7 @@ import { engineering, passage } from "./engineering.js";
 import { flightDeck } from "./flightdeck.js";
 import { bridge } from "./bridge.js";
 import { saucerRoom, hullRoom } from "./rooms.js";
+import { CUT, HUB, arrival, crossover, landing } from "./lifts.js";
 
 // Metres. Bow to -X, dorsal +Y. The camera looks into the +Z cut.
 const pi = Math.PI,
@@ -245,8 +246,7 @@ export function buildShip() {
     layer.add(m);
   }
   const sx = -82,
-    lo = 0.11,
-    hi = 2.48;
+    [lo, hi] = CUT;
   const saucer = [
     [-0.7, 0],
     [-0.7, 6],
@@ -366,6 +366,8 @@ export function buildShip() {
     [29.35, 7.05],
   ];
   decks.forEach(([y, r], i) => {
+    // Landings of the lifts fill the middle, except under the bridge itself.
+    const core = i < 9 ? HUB - 0.04 : 0;
     open(() =>
       turn(
         "y",
@@ -373,10 +375,10 @@ export function buildShip() {
         y,
         0,
         [
-          [-0.24, 0],
+          [-0.24, core],
           [-0.24, r],
           [0, r],
-          [0, 0],
+          [0, core],
         ],
         i % 2 ? steel : seam,
         hi,
@@ -387,8 +389,9 @@ export function buildShip() {
     for (const a of [lo, hi])
       local(sx, 0, 0, a, () => {
         open(() => {
-          box(r / 2, y - 0.14, 0, r, 0.3, 0.33, red);
-          box(r / 2, y + 0.04, 0, r, 0.06, 0.29, white);
+          const middle = (core + r) / 2;
+          box(middle, y - 0.14, 0, r - core, 0.3, 0.33, red);
+          box(middle, y + 0.04, 0, r - core, 0.06, 0.29, white);
         });
         let count = Math.floor((reach - 3) / 5.65);
         if (i < 8 && count > 0)
@@ -411,25 +414,7 @@ export function buildShip() {
           box(49, y + 1.26, 0, 0.4, 2.43, 1.48, red);
         });
   });
-  for (const s of [-1, 1]) {
-    cyl(sx + s * 1.17, 14.36, -0.68, 0.92, 29, steel);
-    for (let j = 0; j < 9; j++)
-      cyl(sx + s * 1.17, j * 3.25 + 1.52, -0.68, 0.98, 0.24, brass);
-  }
-  cyl(sx, 14.5, 0.35, 0.38, 29, glow);
   local(sx, 29.67, 0, 0, () => furnish(bridge));
-
-  for (let i = 0; i < 6; i++) {
-    let a = (i * tau) / 6;
-    cyl(
-      sx + 1.5 * cos(a),
-      27.75,
-      1.5 * sin(a),
-      0.54,
-      2.69,
-      i % 2 ? teal : brass,
-    );
-  }
   for (let i = 0; i < 3; i++)
     cyl(sx, -0.9 - i * 0.53, 0, 6 - i * 1.27, 0.65, i === 2 ? brass : steel);
   orb(sx, -2.12, 0, 2.2, 1.21, 2.2, lamp);
@@ -672,6 +657,12 @@ export function buildShip() {
     cyl(37, y, 0, 1.62, 1.3, steel);
   }
   local(37, -30.77, 0, 0, () => furnish(flightDeck));
+  // The lifts come last: whoever has no name of their own is cast in order of appearance.
+  decks
+    .slice(0, 8)
+    .forEach(([y], i) => local(sx, y, 0, 0, () => furnish(landing, i)));
+  local(sx, decks[8][0], 0, 0, () => furnish(crossover));
+  local(sx, 29.67, 0, 0, () => furnish(arrival));
   for (let j = 0; j < 6; j++)
     for (let k = 0; k < 2; k++) {
       box(

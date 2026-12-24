@@ -3,6 +3,8 @@ const rows = [
   [0, "helm", "Helm & navigation", "Руль и навигация"],
   [0, "watch", "Command chair", "Кресло капитана"],
   [0, "comms", "Bridge watch", "Вахта на мостике"],
+  [0, "lift", "Bridge lift", "Лифт на мостике"],
+  [1, "shafts", "Central lifts", "Центральные лифты"],
   [1, "briefing", "Briefing room", "Зал совещаний"],
   [1, "sickbay", "Sickbay", "Медотсек"],
   [1, "lab", "Science lab", "Лаборатория"],

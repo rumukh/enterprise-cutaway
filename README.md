@@ -4,7 +4,7 @@
 
 English is the default. Use **EN / RU** to switch languages without changing the view. Your browser remembers your selection. Add `?lang=en` or `?lang=ru` before a section link (e.g. `?lang=en#bridge`) to open it in a specific language.
 
-Choose **Crew & interiors** (on a phone, **Crew**) for 20 close-ups in the same rotating model. Try [the helm](https://rumukh.github.io/enterprise-cutaway/?lang=en#bridge/helm), [Sickbay](https://rumukh.github.io/enterprise-cutaway/?lang=en#decks/sickbay) or [the Galileo cabin](https://rumukh.github.io/enterprise-cutaway/?lang=en#hangar/galileo). Use the arrows to step through the watch.
+Choose **Crew & interiors** (on a phone, **Crew**) for 22 close-ups in the same rotating model. Try [the lifts](https://rumukh.github.io/enterprise-cutaway/?lang=en#decks/shafts), [the helm](https://rumukh.github.io/enterprise-cutaway/?lang=en#bridge/helm), [Sickbay](https://rumukh.github.io/enterprise-cutaway/?lang=en#decks/sickbay) or [the Galileo cabin](https://rumukh.github.io/enterprise-cutaway/?lang=en#hangar/galileo). Use the arrows to step through the watch.
 
 The model stays light while you move it. Let it rest, and the picture develops like a photograph: over a few seconds shadows soften, lamps fill the rooms and fine details sharpen. Add `?samples=128` for a longer exposure.
 
@@ -19,7 +19,7 @@ The model stays light while you move it. Let it rest, and the picture develops l
 - Вращение — мышь или один палец. Масштаб — колесо, щипок, `+` / `−`. Сдвиг — правая кнопка или два пальца.
 - Двойной щелчок по детали центрирует её и увеличивает масштаб. `Home` / `Esc` возвращают общий вид.
 - `1`–`8` или лента отсеков внизу — готовые ракурсы. Ссылку на выбранный отсек можно скопировать из адресной строки.
-- **Экипаж и интерьеры** (на телефоне **Экипаж**) — 20 крупных планов. В числе остановок: [трёхмерные шахматы](https://rumukh.github.io/enterprise-cutaway/?lang=ru#decks/chess), [транспортатор](https://rumukh.github.io/enterprise-cutaway/?lang=ru#decks/transporter) и [ремонт клапана](https://rumukh.github.io/enterprise-cutaway/?lang=ru#engineering/repair). Листай стрелками на экране или клавишами `←` / `→`. Это точки съёмки внутри общей модели, ракурс и масштаб можно менять.
+- **Экипаж и интерьеры** (на телефоне **Экипаж**) — 22 крупных плана. В числе остановок: [центральные лифты](https://rumukh.github.io/enterprise-cutaway/?lang=ru#decks/shafts), [трёхмерные шахматы](https://rumukh.github.io/enterprise-cutaway/?lang=ru#decks/chess), [транспортатор](https://rumukh.github.io/enterprise-cutaway/?lang=ru#decks/transporter) и [ремонт клапана](https://rumukh.github.io/enterprise-cutaway/?lang=ru#engineering/repair). Листай стрелками на экране или клавишами `←` / `→`. Это точки съёмки внутри общей модели, ракурс и масштаб можно менять.
 - Останови камеру, и кадр проявится: за несколько секунд тени станут мягче, а мелкие детали чётче. `?samples=128` в адресе задаёт более долгую выдержку.
 - «Разрез» снимает часть оболочки, «Корпус» показывает внешний вид, «Каркас» открывает обе гондолы и внутренние конструкции. В режиме корпуса выбор отсека снова включает разрез.
 
@@ -42,7 +42,7 @@ CHROME=/path/to/chrome node test.mjs http://127.0.0.1:8080/
 
 ### Корабль и свет
 
-`src/ship.js` строит корабль в метрах. `src/bridge.js`, `rooms.js`, `science.js`, `habitation.js`, `engineering.js` и `flightdeck.js` обставляют помещения мебелью из `fittings.js` и предметами из `props.js`. `src/kit.js` собирает детали, `src/interior.js` раскладывает их по секциям, раздаёт комнатам светильники и подгружает людей при приближении. Приборы и таблички рисуются в `src/displays.js`. `src/viewer.js` и `src/tour.js` управляют камерой и навигацией. Новую точку задавай в локальных координатах через `k.mark(...)`, а название на двух языках добавь в `tour.js`.
+`src/ship.js` строит корабль в метрах. `src/bridge.js`, `rooms.js`, `science.js`, `habitation.js`, `engineering.js` и `flightdeck.js` обставляют помещения мебелью из `fittings.js` и предметами из `props.js`. `src/kit.js` собирает детали, `src/interior.js` раскладывает их по секциям, раздаёт комнатам светильники и подгружает людей при приближении. `src/lifts.js` строит шахты, кабины и посадочные площадки лифтов. Приборы и таблички рисуются в `src/displays.js`. `src/viewer.js` и `src/tour.js` управляют камерой и навигацией. Новую точку задавай в локальных координатах через `k.mark(...)`, а название на двух языках добавь в `tour.js`.
 
 `src/surfaces.js` описывает материалы и освещение, `src/stage.js` — тени и съёмку. Страница перерисовывается только при взаимодействии. В движении кадр рисуется за один проход и упрощается, если машина не успевает. В покое он проявляется: каждая экспозиция немного сдвигает источник света и камеру, а на экране остаётся среднее. Атрибут `data-still` у `<html>` сообщает, готов ли кадр. Тестам хватает одной экспозиции, `?samples=1`.
 

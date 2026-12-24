@@ -15,11 +15,11 @@ const stops = [
     pin: "rev",
     en: {
       name: "Bridge",
-      desc: "The captain’s chair sits at the center, with the helm and navigation consoles ahead and a curved bank of workstations along the outer wall.",
+      desc: "The captain’s chair sits at the center, with the helm and navigation consoles ahead and a curved bank of workstations along the outer wall. A lift opens behind the chair.",
     },
     ru: {
       name: "Мостик",
-      desc: "Кресло капитана в центре, две консоли рулевых впереди и дуга рабочих станций у внешней стены.",
+      desc: "Кресло капитана в центре, две консоли рулевых впереди и дуга рабочих станций у внешней стены. За креслом открываются двери лифта.",
     },
   },
   {
@@ -30,11 +30,11 @@ const stops = [
     pin: null,
     en: {
       name: "Saucer decks",
-      desc: "The cutaway reveals the central shaft. Just two decks fit at the rim of the saucer, but there’s room for more toward the center.",
+      desc: "Two lifts climb through the middle, with crew on the move between decks. Just two decks fit at the rim of the saucer, but there’s room for more toward the center.",
     },
     ru: {
       name: "Палубы",
-      desc: "Сектор диска открыт до центральной шахты. У обода остаётся всего пара уровней, ближе к центру их становится больше.",
+      desc: "Через середину диска поднимаются два лифта, экипаж в пути между палубами. У обода остаётся всего пара уровней, ближе к центру их становится больше.",
     },
   },
   {
